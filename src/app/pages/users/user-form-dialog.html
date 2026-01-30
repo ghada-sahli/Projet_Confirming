@@ -1,0 +1,253 @@
+<div class="flex flex-col gap-4">
+    <!-- Message d'erreur -->
+    <p-message 
+        *ngIf="errorMessage" 
+        severity="error" 
+        [text]="errorMessage"
+        styleClass="w-full"
+    ></p-message>
+
+    <!-- Champs communs -->
+    <div class="grid">
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="login">Login <span style="color: #E31E24;">*</span></label>
+                <input
+                    pInputText
+                    id="login"
+                    [(ngModel)]="formData.login"
+                    [disabled]="mode === 'edit'"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="email">Email <span style="color: #E31E24;">*</span></label>
+                <input
+                    pInputText
+                    id="email"
+                    type="email"
+                    [(ngModel)]="formData.email"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="telephone">Téléphone</label>
+                <input
+                    pInputText
+                    id="telephone"
+                    [(ngModel)]="formData.telephone"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="typeUtilisateur">Type d'utilisateur <span style="color: #E31E24;">*</span></label>
+                <p-select
+                    id="typeUtilisateur"
+                    [(ngModel)]="formData.typeUtilisateur"
+                    [options]="typesUtilisateur"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Sélectionnez"
+                    [fluid]="true"
+                    class="w-full"
+                ></p-select>
+            </div>
+        </div>
+
+       <div class="col-12 md:col-6">
+    <div class="field mb-3">
+        <label for="groupeId">Groupe</label>
+        <p-select
+            id="groupeId"
+            [(ngModel)]="formData.groupeId"
+            [options]="groupes"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Sélectionnez un groupe"
+            [fluid]="true"
+            [filter]="true"
+            filterPlaceholder="Rechercher..."
+            [showClear]="true"
+            [virtualScroll]="true"
+            [virtualScrollItemSize]="38"
+            scrollHeight="350px"
+            appendTo="body"
+            class="w-full"
+        ></p-select>
+    </div>
+
+</div>
+
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="banqueId">Banque</label>
+                <p-select
+                    id="banqueId"
+                    [(ngModel)]="formData.banqueId"
+                    [options]="banques"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Sélectionnez"
+                    [fluid]="true"
+                    class="w-full"
+                ></p-select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Champs spécifiques Administrateur / Agent Bancaire -->
+    <div class="grid" *ngIf="isAdministrateur() || isAgentBancaire()">
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="nom">Nom</label>
+                <input
+                    pInputText
+                    id="nom"
+                    [(ngModel)]="formData.nom"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="prenom">Prénom</label>
+                <input
+                    pInputText
+                    id="prenom"
+                    [(ngModel)]="formData.prenom"
+                    class="w-full"
+                />
+            </div>
+        </div>
+    </div>
+
+    <!-- Champs spécifiques Agent Bancaire -->
+    <div class="grid" *ngIf="isAgentBancaire()">
+        <div class="col-12 md:col-4">
+            <div class="field mb-3">
+                <label for="matricule">Matricule</label>
+                <input
+                    pInputText
+                    id="matricule"
+                    [(ngModel)]="formData.matricule"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-4">
+            <div class="field mb-3">
+                <label for="role">Rôle</label>
+                <input
+                    pInputText
+                    id="role"
+                    [(ngModel)]="formData.role"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-4">
+            <div class="field mb-3">
+                <label for="agence">Agence</label>
+                <input
+                    pInputText
+                    id="agence"
+                    [(ngModel)]="formData.agence"
+                    class="w-full"
+                />
+            </div>
+        </div>
+    </div>
+
+    <!-- Champs spécifiques Donneur d'Ordre / Fournisseur -->
+    <div class="grid" *ngIf="isDonneurOrdre() || isFournisseur()">
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="raisonSociale">Raison Sociale</label>
+                <input
+                    pInputText
+                    id="raisonSociale"
+                    [(ngModel)]="formData.raisonSociale"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-6" *ngIf="isFournisseur()">
+            <div class="field mb-3">
+                <label for="nif">NIF</label>
+                <input
+                    pInputText
+                    id="nif"
+                    [(ngModel)]="formData.nif"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="field mb-3">
+                <label for="adresse">Adresse</label>
+                <input
+                    pInputText
+                    id="adresse"
+                    [(ngModel)]="formData.adresse"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="secteurActivite">Secteur d'activité</label>
+                <input
+                    pInputText
+                    id="secteurActivite"
+                    [(ngModel)]="formData.secteurActivite"
+                    class="w-full"
+                />
+            </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+            <div class="field mb-3">
+                <label for="registreCommerce">Registre de commerce</label>
+                <input
+                    pInputText
+                    id="registreCommerce"
+                    [(ngModel)]="formData.registreCommerce"
+                    class="w-full"
+                />
+            </div>
+        </div>
+    </div>
+
+    <!-- Boutons -->
+    <div class="flex justify-content-end gap-2 mt-4">
+        <p-button 
+            label="Annuler" 
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="cancel()"
+            [disabled]="loading"
+        ></p-button>
+        <p-button 
+            [label]="mode === 'create' ? 'Créer' : 'Modifier'" 
+            icon="pi pi-check"
+            styleClass="p-button-danger"
+            (onClick)="save()"
+            [loading]="loading"
+        ></p-button>
+    </div>
+</div>

@@ -1,0 +1,61 @@
+<app-floating-configurator></app-floating-configurator>
+<div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-screen overflow-hidden">
+    <div class="flex flex-col items-center justify-center">
+        <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%)">
+            <div class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20" style="border-radius: 53px">
+                <div class="text-center mb-8">
+                    <div class="mb-8 w-16 h-10 mx-auto" aria-hidden="true"></div>
+                    <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">Système de Confirming</div>
+                    <span class="text-muted-color font-medium">Connectez-vous pour continuer</span>
+                </div>
+
+                <!-- Message d'erreur -->
+                <p-message *ngIf="errorMessage" severity="error" [text]="errorMessage" styleClass="mb-4 w-full"></p-message>
+
+                <div>
+                    <label for="email1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Login</label>
+                    <input 
+                        pInputText 
+                        id="email1" 
+                        type="text" 
+                        placeholder="Votre login" 
+                        class="w-full md:w-120 mb-8" 
+                        [(ngModel)]="loginValue"
+                        [disabled]="loading"
+                        (keyup.enter)="onSubmit()"
+                    />
+
+                    <label for="password1" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Mot de passe</label>
+                    <div class="p-inputgroup mb-4">
+<input 
+    pInputText 
+    id="password1" 
+    type="password"
+    placeholder="Votre mot de passe" 
+    [(ngModel)]="password"
+    [disabled]="loading"
+    (keyup.enter)="onSubmit()"
+    class="w-full"
+/>
+</div>
+
+                    <div class="flex items-center justify-between mt-2 mb-8 gap-8">
+                        <div class="flex items-center">
+                            <p-checkbox [(ngModel)]="checked" id="rememberme1" binary class="mr-2" [disabled]="loading"></p-checkbox>
+                            <label for="rememberme1">Se souvenir de moi</label>
+                        </div>
+                    </div>
+                    
+                    <p-button 
+                        label="Se connecter" 
+                        icon="pi pi-sign-in"
+                        styleClass="w-full" 
+                        (onClick)="onSubmit()"
+                        [loading]="loading"
+                        [disabled]="!loginValue || !password"
+                    ></p-button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,224 @@
+<div class="flex justify-content-center p-4">
+    <div class="col-12 lg:col-8 xl:col-6">
+        <!-- Card principale avec plus d'espacement -->
+        <div class="card shadow-3">
+            <h3 class="text-3xl font-bold mb-6" style="color: #E31E24;">
+                <i class="pi pi-user mr-3"></i>Mon Compte
+            </h3>
+
+            <!-- Section Informations -->
+            <div class="surface-100 p-5 border-round mb-5">
+                <h4 class="text-xl font-semibold mb-5 flex align-items-center" style="color: #2C2C2C;">
+                    <i class="pi pi-info-circle mr-3" style="color: #E31E24;"></i>
+                    Informations personnelles
+                </h4>
+
+                <div class="grid" *ngIf="user">
+                    <!-- Login -->
+                    <div class="col-12 md:col-6 lg:col-4">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-id-card mr-2" style="color: #E31E24;"></i>Login
+                            </label>
+                            <div class="text-xl font-bold" style="color: #2C2C2C;">
+                                {{ user.login }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-12 md:col-6 lg:col-4">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-envelope mr-2" style="color: #E31E24;"></i>Email
+                            </label>
+                            <div class="text-lg" style="color: #2C2C2C;">
+                                {{ user.email }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div class="col-12 md:col-6 lg:col-4" *ngIf="user.telephone">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-phone mr-2" style="color: #E31E24;"></i>Téléphone
+                            </label>
+                            <div class="text-lg" style="color: #2C2C2C;">
+                                {{ user.telephone }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Type -->
+                    <div class="col-12 md:col-6 lg:col-4">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-tag mr-2" style="color: #E31E24;"></i>Type d'utilisateur
+                            </label>
+                            <div class="text-lg" style="color: #2C2C2C;">
+                                {{ user.typeUtilisateur }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Groupe -->
+                    <div class="col-12 md:col-6 lg:col-4" *ngIf="user.groupe">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-users mr-2" style="color: #E31E24;"></i>Groupe
+                            </label>
+                            <div class="text-lg font-bold" style="color: #E31E24;">
+                                {{ user.groupe.nomGroupe }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banque -->
+                    <div class="col-12 md:col-6 lg:col-4" *ngIf="user.banque">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-building mr-2" style="color: #E31E24;"></i>Banque
+                            </label>
+                            <div class="text-lg" style="color: #2C2C2C;">
+                                {{ user.banque.nom }}
+                            </div>
+                            <div class="text-sm" style="color: #6c757d;">
+                                Code: {{ user.banque.code }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statut -->
+                    <div class="col-12 md:col-6 lg:col-4">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-shield mr-2" style="color: #E31E24;"></i>Statut du compte
+                            </label>
+                            <span 
+                                class="inline-flex align-items-center px-4 py-2 border-round font-bold"
+                                [ngClass]="{
+    'bg-green-100 text-green-800': user.statut === 'ACTIF',
+                                    'bg-yellow-100 text-yellow-800': user.statut === 'SUSPENDU',
+                                    'bg-gray-200 text-gray-800': user.statut === 'INACTIF'
+                                }"
+                            >
+                                <i class="pi pi-check-circle mr-2" *ngIf="user.statut === 'ACTIF'"></i>
+                                {{ user.statut }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Date création -->
+                    <div class="col-12 md:col-6 lg:col-4" *ngIf="user.dateCreation">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-calendar-plus mr-2" style="color: #E31E24;"></i>Membre depuis
+                            </label>
+                            <div class="text-lg" style="color: #2C2C2C;">
+                                {{ user.dateCreation | date:'dd/MM/yyyy' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dernière connexion -->
+                    <div class="col-12 md:col-6 lg:col-4" *ngIf="user.dateDerniereConnexion">
+                        <div class="mb-5">
+                            <label class="block font-medium mb-3" style="color: #6c757d;">
+                                <i class="pi pi-sign-in mr-2" style="color: #E31E24;"></i>Dernière connexion
+                            </label>
+                            <div class="text-lg" style="color: #2C2C2C;">
+                                {{ user.dateDerniereConnexion | date:'dd/MM/yyyy HH:mm' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Changement de mot de passe -->
+            <div class="surface-100 p-5 border-round">
+                <h4 class="text-xl font-semibold mb-5 flex align-items-center" style="color: #2C2C2C;">
+                    <i class="pi pi-key mr-3" style="color: #E31E24;"></i>
+                    Sécurité du compte
+                </h4>
+
+                <!-- Messages -->
+                <div *ngIf="message" class="mb-4">
+                    <p-message severity="success" [text]="message" styleClass="w-full"></p-message>
+                </div>
+
+                <div *ngIf="error" class="mb-4">
+                    <p-message severity="error" [text]="error" styleClass="w-full"></p-message>
+                </div>
+
+                <!-- Formulaire -->
+                <div class="grid">
+                    <div class="col-12 md:col-6 lg:col-4">
+                        <div class="mb-4">
+                            <label for="oldPassword" class="block font-medium mb-3" style="color: #2C2C2C;">
+                                Ancien mot de passe <span style="color: #E31E24;">*</span>
+                            </label>
+                            <p-password 
+                                id="oldPassword"
+                                [(ngModel)]="model.oldPassword" 
+                                [toggleMask]="true"
+                                [feedback]="false"
+                                [fluid]="true"
+                                placeholder="Entrez votre ancien mot de passe"
+                                [disabled]="loading"
+                                styleClass="w-full"
+                            ></p-password>
+                        </div>
+                    </div>
+
+                    <div class="col-12 md:col-6 lg:col-4">
+                        <div class="mb-4">
+                            <label for="newPassword" class="block font-medium mb-3" style="color: #2C2C2C;">
+                                Nouveau mot de passe <span style="color: #E31E24;">*</span>
+                            </label>
+                            <p-password 
+                                id="newPassword"
+                                [(ngModel)]="model.newPassword" 
+                                [toggleMask]="true"
+                                [fluid]="true"
+                                placeholder="Minimum 8 caractères"
+                                [disabled]="loading"
+                                styleClass="w-full"
+                            ></p-password>
+                        </div>
+                    </div>
+
+                    <div class="col-12 md:col-6 lg:col-4">
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="block font-medium mb-3" style="color: #2C2C2C;">
+                                Confirmer le mot de passe <span style="color: #E31E24;">*</span>
+                            </label>
+                            <p-password 
+                                id="confirmPassword"
+                                [(ngModel)]="model.confirmPassword" 
+                                [toggleMask]="true"
+                                [feedback]="false"
+                                [fluid]="true"
+                                placeholder="Confirmez le mot de passe"
+                                [disabled]="loading"
+                                styleClass="w-full"
+                            ></p-password>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-3">
+                        <p-button 
+                            label="Changer le mot de passe" 
+                            icon="pi pi-key"
+                            styleClass="p-button-danger"
+                            [raised]="true"
+                            (onClick)="changePassword()"
+                            [loading]="loading"
+                            [disabled]="!model.oldPassword || !model.newPassword || !model.confirmPassword"
+                        ></p-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

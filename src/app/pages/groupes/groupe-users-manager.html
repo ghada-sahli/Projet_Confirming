@@ -1,0 +1,115 @@
+<div class="flex flex-col gap-4">
+    <!-- Bouton Ajouter -->
+    <div class="flex justify-content-end">
+        <p-button 
+            label="Ajouter des utilisateurs" 
+            icon="pi pi-user-plus"
+            styleClass="p-button-danger"
+            (onClick)="openAddDialog()"
+        ></p-button>
+    </div>
+
+    <!-- Tableau des utilisateurs du groupe -->
+    <p-table 
+        [value]="usersInGroupe" 
+        [loading]="loading"
+        styleClass="p-datatable-sm"
+    >
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Login</th>
+                <th>Email</th>
+                <th>Type</th>
+                <th style="width: 10rem;">Action</th>
+            </tr>
+        </ng-template>
+
+       <ng-template pTemplate="body" let-user>
+    <tr>
+        <td><strong>{{ user.login }}</strong></td>
+        <td>{{ user.email }}</td>
+        <td>
+            <p-tag [value]="user.typeUtilisateur" severity="secondary"></p-tag>
+        </td>
+        <td>
+            <p-button 
+                icon="pi pi-trash" 
+                severity="danger"
+                [text]="true"
+                [rounded]="true"
+                pTooltip="Retirer du groupe"
+                tooltipPosition="top"
+                (onClick)="removeUser(user)"
+            ></p-button>
+        </td>
+    </tr>
+</ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="4" class="text-center py-4">
+                    <i class="pi pi-users text-3xl text-400 mb-2"></i>
+                    <p class="text-500">Aucun utilisateur dans ce groupe</p>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<!-- Dialog Ajout Utilisateurs -->
+<!-- Dialog Ajout Utilisateurs -->
+<p-dialog 
+    [(visible)]="showAddDialog" 
+    header="Ajouter des utilisateurs au groupe"
+    [modal]="true"
+    [style]="{width: '40vw'}"
+    [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+>
+    <div class="flex flex-col gap-4">
+        <!-- Debug: Afficher le nombre d'utilisateurs disponibles -->
+        <div class="mb-2 text-sm text-500">
+            {{ availableUsers.length }} utilisateur(s) disponible(s)
+        </div>
+
+        <p-multiselect 
+            [(ngModel)]="selectedUsers" 
+            [options]="availableUsers"
+            optionLabel="login"
+            dataKey="id"
+            placeholder="Sélectionnez des utilisateurs"
+            [showToggleAll]="true"
+            [filter]="true"
+            filterPlaceholder="Rechercher..."
+            display="chip"
+            [style]="{'width': '100%'}"
+            appendTo="body"
+        >
+            <ng-template let-user pTemplate="item">
+                <div class="flex align-items-center gap-2">
+                    <div class="flex flex-column">
+                        <span class="font-bold">{{ user.login }}</span>
+                        <small class="text-500">{{ user.email }}</small>
+                    </div>
+                </div>
+            </ng-template>
+        </p-multiselect>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-end gap-2">
+            <p-button 
+                label="Annuler" 
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="showAddDialog = false"
+            ></p-button>
+            <p-button 
+                label="Ajouter" 
+                icon="pi pi-check"
+                styleClass="p-button-danger"
+                (onClick)="addUsers()"
+                [disabled]="selectedUsers.length === 0"
+            ></p-button>
+        </div>
+    </ng-template>
+</p-dialog>

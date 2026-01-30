@@ -1,0 +1,173 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card">
+            <!-- Header -->
+            <div class="flex justify-content-between align-items-center mb-4">
+                <h3 class="text-3xl font-bold m-0" style="color: #E31E24;">
+                    <i class="pi pi-users mr-3"></i>
+                    Gestion des Groupes
+                </h3>
+
+                <p-button 
+                    label="Ajouter un groupe" 
+                    icon="pi pi-plus"
+                    styleClass="p-button-danger ml-4"
+                    [raised]="true"
+                    (onClick)="openCreateDialog()"
+                ></p-button>
+            </div>
+
+            <!-- Barre de recherche -->
+            <div class="mb-4">
+                <span class="p-input-icon-left w-full md:w-auto">
+                    <i class="pi pi-search"></i>
+                    <input 
+                        pInputText 
+                        type="text" 
+                        [(ngModel)]="searchValue"
+                        placeholder="Rechercher un groupe..."
+                        class="w-full md:w-30rem"
+                    />
+                </span>
+            </div>
+
+            <!-- Tableau -->
+            <p-table 
+                [value]="groupes" 
+                [loading]="loading"
+                [paginator]="true"
+                [rows]="10"
+                [showCurrentPageReport]="true"
+                [globalFilterFields]="['nomGroupe', 'description']"
+                [rowsPerPageOptions]="[10, 25, 50]"
+                currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} groupes"
+                [tableStyle]="{'min-width': '75rem'}"
+                styleClass="p-datatable-gridlines"
+            >
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th pSortableColumn="id">
+                            ID <p-sortIcon field="id"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="nomGroupe">
+                            Nom du Groupe <p-sortIcon field="nomGroupe"></p-sortIcon>
+                        </th>
+                        <th>Description</th>
+                        <th>
+                            <i class="pi pi-users mr-2"></i>Utilisateurs
+                        </th>
+                        <th pSortableColumn="actif">
+                            Statut <p-sortIcon field="actif"></p-sortIcon>
+                        </th>
+                        <th style="width: 15rem;">Actions</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-groupe>
+                    <tr>
+                        <td>{{ groupe.id }}</td>
+                        <td>
+                            <strong>{{ groupe.nomGroupe }}</strong>
+                        </td>
+                        <td>
+                            <span class="text-600">{{ groupe.description || '-' }}</span>
+                        </td>
+                        <td>
+                            <p-tag 
+                                [value]="(groupe.nombreUtilisateurs || 0).toString()" 
+                                severity="secondary"
+                                [rounded]="true"
+                            ></p-tag>
+                        </td>
+                        <td>
+                            <p-tag 
+                                [value]="groupe.actif ? 'ACTIF' : 'INACTIF'" 
+                                [severity]="getSeverity(groupe.actif)"
+                            ></p-tag>
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <p-button 
+                                    icon="pi pi-users" 
+                                    severity="secondary"
+                                    [text]="true"
+                                    [rounded]="true"
+                                    pTooltip="Gérer les utilisateurs"
+                                    tooltipPosition="top"
+                                    (onClick)="openManageUsersDialog(groupe)"
+                                ></p-button>
+
+                                <p-button 
+                                    icon="pi pi-pencil" 
+                                    severity="info"
+                                    [text]="true"
+                                    [rounded]="true"
+                                    pTooltip="Modifier"
+                                    tooltipPosition="top"
+                                    (onClick)="openEditDialog(groupe)"
+                                ></p-button>
+                                
+                                <p-button 
+                                    [icon]="groupe.actif ? 'pi pi-ban' : 'pi pi-check'"
+                                    [styleClass]="groupe.actif ? 'p-button-warning' : 'p-button-success'"
+                                    [text]="true"
+                                    [rounded]="true"
+                                    [pTooltip]="groupe.actif ? 'Désactiver' : 'Activer'"
+                                    tooltipPosition="top"
+                                    (onClick)="toggleActivation(groupe)"
+                                ></p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="6" class="text-center py-8">
+                            <i class="pi pi-users text-4xl text-400 mb-3"></i>
+                            <p class="text-500">Aucun groupe trouvé</p>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Dialog Formulaire Groupe -->
+<p-dialog 
+    [(visible)]="showDialog" 
+    [header]="dialogMode === 'create' ? 'Ajouter un groupe' : 'Modifier un groupe'"
+    [modal]="true"
+    [style]="{width: '50vw'}"
+    [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+    (onHide)="onDialogClose()"
+>
+    <app-groupe-form-dialog 
+        [groupe]="selectedGroupe"
+        [mode]="dialogMode"
+        (onSave)="onGroupeSaved()"
+        (onCancel)="onDialogClose()"
+    ></app-groupe-form-dialog>
+</p-dialog>
+
+<!-- Dialog Gestion Utilisateurs -->
+<p-dialog 
+    [(visible)]="showManageUsersDialog" 
+    [header]="'Gérer les utilisateurs - ' + selectedGroupe?.nomGroupe"
+    [modal]="true"
+    [style]="{width: '60vw'}"
+    [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+    (onHide)="onManageUsersDialogClose()"
+>
+    <app-groupe-users-manager 
+        [groupe]="selectedGroupe"
+        (onUpdate)="onUsersUpdated()"
+    ></app-groupe-users-manager>
+</p-dialog>
+
+<!-- Toast -->
+<p-toast></p-toast>
+
+<!-- Confirm Dialog -->
+<p-confirmDialog></p-confirmDialog>
