@@ -80,6 +80,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/test/public").permitAll()
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers("/api/password-reset/**").permitAll()
 
                         // Tous les autres endpoints nécessitent une authentification
                         .anyRequest().authenticated()

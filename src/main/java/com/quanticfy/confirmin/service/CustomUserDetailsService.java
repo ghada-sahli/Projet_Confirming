@@ -1,5 +1,7 @@
 package com.quanticfy.confirmin.service;
 
+import com.quanticfy.confirmin.enums.StatutUtilisateur;
+
 import com.quanticfy.confirmin.entity.Utilisateur;
 import com.quanticfy.confirmin.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,8 +32,8 @@ public class CustomUserDetailsService implements UserDetailsService {
             throw new RuntimeException("Compte bloqué. Contactez l'administrateur.");
         }
 
-        // Vérifie si l'utilisateur est actif
-        if (!"ACTIF".equals(utilisateur.getStatut())) {
+        // Vérifie si le compte est actif
+        if (utilisateur.getStatut() != StatutUtilisateur.ACTIF) {
             throw new RuntimeException("Compte inactif. Contactez l'administrateur.");
         }
 

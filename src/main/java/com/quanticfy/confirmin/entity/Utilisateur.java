@@ -1,6 +1,7 @@
 package com.quanticfy.confirmin.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.quanticfy.confirmin.enums.StatutUtilisateur;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -49,8 +50,9 @@ public abstract class Utilisateur implements UserDetails {
     @Column
     private LocalDateTime dateDerniereConnexion;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String statut = "ACTIF"; // ACTIF, INACTIF, SUSPENDU
+    private StatutUtilisateur statut = StatutUtilisateur.ACTIF;
 
     @Column(nullable = false)
     private Integer nombreTentativesEchouees = 0;
@@ -59,6 +61,11 @@ public abstract class Utilisateur implements UserDetails {
     private Boolean bloque = false;
     @Column(nullable = false)
     private Boolean premiereConnexion = true; // true = doit changer son mot de passe
+    @Column(name = "code_reinitialisation")
+    private String codeReinitialisation;
+
+    @Column(name = "expiration_code_reinit")
+    private LocalDateTime expirationCodeReinit;
 
     /**
      * Méthode appelée automatiquement avant la création de l'entité
@@ -70,7 +77,7 @@ public abstract class Utilisateur implements UserDetails {
             this.premiereConnexion = true;
         }
         if (this.statut == null) {
-            this.statut = "ACTIF";
+            this.statut = StatutUtilisateur.ACTIF;
         }
         if (this.nombreTentativesEchouees == null) {
             this.nombreTentativesEchouees = 0;
@@ -125,7 +132,7 @@ public abstract class Utilisateur implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return "ACTIF".equals(this.statut);
+        return this.statut == StatutUtilisateur.ACTIF;
     }
     // AJOUTEZ CES LIGNES APRÈS LES ATTRIBUTS EXISTANTS (avant les méthodes)
 

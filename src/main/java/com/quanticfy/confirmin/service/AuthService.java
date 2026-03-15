@@ -1,5 +1,7 @@
 package com.quanticfy.confirmin.service;
 
+import com.quanticfy.confirmin.enums.StatutUtilisateur;
+
 import com.quanticfy.confirmin.dto.LoginRequest;
 import com.quanticfy.confirmin.dto.LoginResponse;
 import com.quanticfy.confirmin.entity.Utilisateur;
@@ -28,12 +30,11 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final ParametreService parametreService; // ⭐ AJOUTÉ
 
-    private static final int MAX_TENTATIVES = 5;
+    // private static final int MAX_TENTATIVES = 5; // Remplacé par paramètre dynamique
 
     /**
      * Authentifie un utilisateur et génère un token JWT
      */
-    @Transactional
     public LoginResponse login(LoginRequest loginRequest) {
         // Récupère l'utilisateur
         Utilisateur utilisateur = utilisateurRepository.findByLogin(loginRequest.getLogin())
@@ -45,7 +46,7 @@ public class AuthService {
         }
 
         // Vérifie si le compte est actif
-        if (!"ACTIF".equals(utilisateur.getStatut())) {
+        if (utilisateur.getStatut() != StatutUtilisateur.ACTIF) {
             throw new RuntimeException("Votre compte est inactif. Contactez l'administrateur.");
         }
 
@@ -98,20 +99,29 @@ public class AuthService {
             return response;
 
         } catch (BadCredentialsException e) {
+            // ⭐ EXEMPTION ADMIN : Les administrateurs ne sont pas soumis au blocage
+            if ("ADMINISTRATEUR".equals(utilisateur.getTypeUtilisateur())) {
+                throw new RuntimeException("Login ou mot de passe incorrect");
+            }
+
+            // Récupérer le nombre max de tentatives depuis les paramètres
+            int maxTentatives = parametreService.getNbFailureMax();
+
             // Incrémente le nombre de tentatives échouées
             int tentatives = utilisateur.getNombreTentativesEchouees() + 1;
             utilisateur.setNombreTentativesEchouees(tentatives);
 
-            // Bloque le compte après 5 tentatives
-            if (tentatives >= MAX_TENTATIVES) {
+            // Bloque le compte après max tentatives
+            if (tentatives >= maxTentatives) {
                 utilisateur.setBloque(true);
+                utilisateur.setStatut(StatutUtilisateur.SUSPENDU);
                 utilisateurRepository.save(utilisateur);
-                throw new RuntimeException("Compte bloqué après " + MAX_TENTATIVES + " tentatives échouées.");
+                throw new RuntimeException("Compte bloqué après " + maxTentatives + " tentatives échouées.");
             }
 
             utilisateurRepository.save(utilisateur);
 
-            int tentativesRestantes = MAX_TENTATIVES - tentatives;
+            int tentativesRestantes = maxTentatives - tentatives;
             throw new RuntimeException(
                     "Login ou mot de passe incorrect. Tentatives restantes: " + tentativesRestantes
             );

@@ -1,5 +1,7 @@
 package com.quanticfy.confirmin.service;
 
+import com.quanticfy.confirmin.enums.StatutUtilisateur;
+
 import com.quanticfy.confirmin.dto.*;
 import com.quanticfy.confirmin.entity.*;
 import com.quanticfy.confirmin.repository.*;
@@ -72,6 +74,9 @@ public class UtilisateurService {
 
         switch (request.getTypeUtilisateur().toUpperCase()) {
             case "ADMINISTRATEUR":
+                if (request.getNom() == null || request.getPrenom() == null) {
+                    throw new RuntimeException("Nom et Prénom sont obligatoires pour un Administrateur");
+                }
                 Administrateur admin = new Administrateur();
                 admin.setNom(request.getNom());
                 admin.setPrenom(request.getPrenom());
@@ -79,6 +84,9 @@ public class UtilisateurService {
                 break;
 
             case "AGENT_BANCAIRE":
+                if (request.getMatricule() == null || request.getAgence() == null) {
+                    throw new RuntimeException("Matricule et Agence sont obligatoires pour un Agent Bancaire");
+                }
                 AgentBancaire agent = new AgentBancaire();
                 agent.setMatricule(request.getMatricule());
                 agent.setNom(request.getNom());
@@ -89,6 +97,9 @@ public class UtilisateurService {
                 break;
 
             case "DONNEUR_ORDRE":
+                if (request.getRaisonSociale() == null || request.getRegistreCommerce() == null) {
+                    throw new RuntimeException("Raison Sociale et RC sont obligatoires pour un Donneur d'Ordre");
+                }
                 DonneurOrdre donneur = new DonneurOrdre();
                 donneur.setRaisonSociale(request.getRaisonSociale());
                 donneur.setAdresse(request.getAdresse());
@@ -98,6 +109,9 @@ public class UtilisateurService {
                 break;
 
             case "FOURNISSEUR":
+                if (request.getRaisonSociale() == null || request.getNif() == null) {
+                    throw new RuntimeException("Raison Sociale et NIF sont obligatoires pour un Fournisseur");
+                }
                 Fournisseur fournisseur = new Fournisseur();
                 fournisseur.setRaisonSociale(request.getRaisonSociale());
                 fournisseur.setNif(request.getNif());
@@ -116,7 +130,7 @@ public class UtilisateurService {
         utilisateur.setMotDePasse(passwordEncoder.encode(motDePasseParDefaut));
         utilisateur.setEmail(request.getEmail());
         utilisateur.setTelephone(request.getTelephone());
-        utilisateur.setStatut("ACTIF");
+        utilisateur.setStatut(StatutUtilisateur.ACTIF);
         utilisateur.setBloque(false);
         utilisateur.setPremiereConnexion(true); // Doit changer son mot de passe
         utilisateur.setNombreTentativesEchouees(0);
@@ -212,7 +226,7 @@ public class UtilisateurService {
     public Utilisateur bloquerUtilisateur(Long id) {
         Utilisateur utilisateur = getUtilisateurById(id);
         utilisateur.setBloque(true);
-        utilisateur.setStatut("SUSPENDU");
+        utilisateur.setStatut(StatutUtilisateur.SUSPENDU);
         return utilisateurRepository.save(utilisateur);
     }
 
@@ -223,7 +237,7 @@ public class UtilisateurService {
     public Utilisateur debloquerUtilisateur(Long id) {
         Utilisateur utilisateur = getUtilisateurById(id);
         utilisateur.setBloque(false);
-        utilisateur.setStatut("ACTIF");
+        utilisateur.setStatut(StatutUtilisateur.ACTIF);
         utilisateur.setNombreTentativesEchouees(0);
         return utilisateurRepository.save(utilisateur);
     }

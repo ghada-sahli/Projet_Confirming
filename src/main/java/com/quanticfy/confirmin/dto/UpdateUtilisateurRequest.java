@@ -1,5 +1,7 @@
 package com.quanticfy.confirmin.dto;
 
+import com.quanticfy.confirmin.enums.StatutUtilisateur;
+
 import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,7 +21,7 @@ public class UpdateUtilisateurRequest {
     private String telephone;
     private Long groupeId;
     private Long banqueId;
-    private String statut; // ACTIF, INACTIF, SUSPENDU
+    private StatutUtilisateur statut; // ACTIF, INACTIF, SUSPENDU
 
     // Champs spécifiques
     private String nom;

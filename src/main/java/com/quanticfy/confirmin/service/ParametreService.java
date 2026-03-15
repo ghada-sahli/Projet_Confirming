@@ -105,6 +105,7 @@ public class ParametreService {
 
     public Integer getNbFailureMax() {
         String valeur = getValeurParametre("NB_FAILURE_MAX");
+        System.out.println("DEBUG: Valeur brute en base pour NB_FAILURE_MAX: '" + valeur + "'");
         return valeur != null ? Integer.parseInt(valeur) : 3;
     }
 
