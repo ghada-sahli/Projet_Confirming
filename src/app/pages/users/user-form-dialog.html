@@ -1,0 +1,234 @@
+<div class="premium-form-container">
+    <!-- Message d'erreur global -->
+    <p-message 
+        *ngIf="errorMessage" 
+        severity="error" 
+        [text]="errorMessage"
+        styleClass="w-full mb-4"
+    ></p-message>
+
+    <!-- ✅ STEPPER PRIMENG 20 -->
+    <p-stepper [(value)]="activeStep" [linear]="false" class="premium-stepper">
+        
+        <!-- ✅ HEADERS -->
+        <p-step-list>
+            <p-step [value]="1">Compte</p-step>
+            <p-step [value]="2" *ngIf="isProfilStepVisible()">Profil</p-step>
+            <p-step [value]="2" *ngIf="isEntrepriseStepVisible()">Entreprise</p-step>
+        </p-step-list>
+
+        <!-- ✅ PANELS -->
+        <p-step-panels>
+            
+            <!-- PANEL 1 : COMPTE -->
+            <p-step-panel [value]="1">
+                <ng-template #content>
+                    <div class="step-content">
+                        <h5 class="step-title">
+                            <i class="pi pi-user mr-2"></i>
+                            Informations de connexion
+                        </h5>
+
+                        <div class="grid">
+                            <!-- Login - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="login">Login <span class="text-red-500">*</span></label>
+                                    <input pInputText id="login" [(ngModel)]="formData.login" 
+                                           [disabled]="mode === 'edit'" class="w-full" autofocus />
+                                </div>
+                            </div>
+
+                            <!-- Email - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="email">Email <span class="text-red-500">*</span></label>
+                                    <input pInputText id="email" type="email" [(ngModel)]="formData.email" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- Téléphone - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="telephone">Téléphone</label>
+                                    <input pInputText id="telephone" [(ngModel)]="formData.telephone" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- Groupe - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="groupeId">Groupe</label>
+                                    <p-select id="groupeId" [(ngModel)]="formData.groupeId" [options]="groupes" 
+                                              optionLabel="label" optionValue="value" placeholder="Sélectionnez" 
+                                              [fluid]="true" [filter]="true" [showClear]="true" class="w-full"></p-select>
+                                </div>
+                            </div>
+
+                            <!-- Banque - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="banqueId">Banque</label>
+                                    <p-select id="banqueId" [(ngModel)]="formData.banqueId" [options]="banques" 
+                                              optionLabel="label" optionValue="value" placeholder="Sélectionnez" 
+                                              [fluid]="true" [showClear]="true" class="w-full"></p-select>
+                                </div>
+                            </div>
+
+                            <!-- Type - Centré (si visible) -->
+                            <div class="col-12 md:col-8 md:col-offset-2" *ngIf="!(mode === 'create' && typeFilter)">
+                                <div class="field">
+                                    <label for="typeUtilisateur">Type d'utilisateur <span class="text-red-500">*</span></label>
+                                    <p-select id="typeUtilisateur" [(ngModel)]="formData.typeUtilisateur" 
+                                              [options]="typesUtilisateur" optionLabel="label" optionValue="value" 
+                                              placeholder="Sélectionnez" [fluid]="true" class="w-full"></p-select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-actions">
+                            <p-button label="Annuler" icon="pi pi-times" severity="secondary" 
+                                      [outlined]="true" (onClick)="cancel()"></p-button>
+                            <p-button *ngIf="hasAdditionalSteps()" label="Suivant" icon="pi pi-arrow-right" 
+                                      iconPos="right" styleClass="p-button-danger" (onClick)="next()"></p-button>
+                            <p-button *ngIf="!hasAdditionalSteps()" label="Créer" icon="pi pi-check" 
+                                      styleClass="p-button-danger" (onClick)="save()" [loading]="loading"></p-button>
+                        </div>
+                    </div>
+                </ng-template>
+            </p-step-panel>
+
+            <!-- PANEL 2 : PROFIL (Admin/Agent) -->
+            <p-step-panel [value]="2" *ngIf="isProfilStepVisible()">
+                <ng-template #content>
+                    <div class="step-content">
+                        <h5 class="step-title">
+                            <i class="pi pi-id-card mr-2"></i>
+                            Informations personnelles
+                        </h5>
+
+                        <div class="grid">
+                            <!-- Nom - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="nom">Nom</label>
+                                    <input pInputText id="nom" [(ngModel)]="formData.nom" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- Prénom - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="prenom">Prénom</label>
+                                    <input pInputText id="prenom" [(ngModel)]="formData.prenom" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- Champs Agent Bancaire -->
+                            <ng-container *ngIf="isAgentBancaire()">
+                                <div class="col-12 md:col-8 md:col-offset-2">
+                                    <div class="field">
+                                        <label for="matricule">Matricule</label>
+                                        <input pInputText id="matricule" [(ngModel)]="formData.matricule" class="w-full" />
+                                    </div>
+                                </div>
+
+                                <div class="col-12 md:col-8 md:col-offset-2">
+                                    <div class="field">
+                                        <label for="role">Rôle</label>
+                                        <input pInputText id="role" [(ngModel)]="formData.role" class="w-full" />
+                                    </div>
+                                </div>
+
+                                <div class="col-12 md:col-8 md:col-offset-2">
+                                    <div class="field">
+                                        <label for="agence">Agence</label>
+                                        <input pInputText id="agence" [(ngModel)]="formData.agence" class="w-full" />
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+
+                        <div class="step-actions">
+                            <p-button label="Retour" icon="pi pi-arrow-left" severity="secondary" 
+                                      [outlined]="true" (onClick)="prev()"></p-button>
+                            <p-button label="Créer" icon="pi pi-check" styleClass="p-button-danger" 
+                                      (onClick)="save()" [loading]="loading"></p-button>
+                        </div>
+                    </div>
+                </ng-template>
+            </p-step-panel>
+
+            <!-- PANEL 2/3 : ENTREPRISE (Donneur/Fournisseur) -->
+            <p-step-panel [value]="2" *ngIf="isEntrepriseStepVisible()">
+                <ng-template #content>
+                    <div class="step-content">
+                        <h5 class="step-title">
+                            <i class="pi pi-briefcase mr-2"></i>
+                            Informations entreprise
+                        </h5>
+
+                        <div class="grid">
+                            <!-- Raison Sociale - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="raisonSociale">Raison Sociale <span class="text-red-500">*</span></label>
+                                    <input pInputText id="raisonSociale" [(ngModel)]="formData.raisonSociale" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- NIF - Centré (Fournisseur uniquement) -->
+                            <div class="col-12 md:col-8 md:col-offset-2" *ngIf="isFournisseur()">
+                                <div class="field">
+                                    <label for="nif">NIF <span class="text-red-500">*</span></label>
+                                    <input pInputText id="nif" [(ngModel)]="formData.nif" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- Adresse - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="adresse">Adresse</label>
+                                    <input pInputText id="adresse" [(ngModel)]="formData.adresse" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- ✅ FAX - Centré (Fournisseur uniquement) - AJOUTÉ -->
+                            <div class="col-12 md:col-8 md:col-offset-2" *ngIf="isFournisseur()">
+                                <div class="field">
+                                    <label for="fax">Fax</label>
+                                    <input pInputText id="fax" [(ngModel)]="formData.fax" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- Secteur d'activité - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="secteurActivite">Secteur d'activité</label>
+                                    <input pInputText id="secteurActivite" [(ngModel)]="formData.secteurActivite" class="w-full" />
+                                </div>
+                            </div>
+
+                            <!-- Registre de commerce - Centré -->
+                            <div class="col-12 md:col-8 md:col-offset-2">
+                                <div class="field">
+                                    <label for="registreCommerce">Registre de commerce</label>
+                                    <input pInputText id="registreCommerce" [(ngModel)]="formData.registreCommerce" class="w-full" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-actions">
+                            <p-button label="Retour" icon="pi pi-arrow-left" severity="secondary" 
+                                      [outlined]="true" (onClick)="prev()"></p-button>
+                            <p-button label="Créer" icon="pi pi-check" styleClass="p-button-danger" 
+                                      (onClick)="save()" [loading]="loading"></p-button>
+                        </div>
+                    </div>
+                </ng-template>
+            </p-step-panel>
+
+        </p-step-panels>
+
+    </p-stepper>
+</div>

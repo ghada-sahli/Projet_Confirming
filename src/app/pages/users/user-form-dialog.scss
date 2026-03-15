@@ -1,0 +1,106 @@
+.premium-form-container {
+    padding: 1rem;
+}
+
+.premium-stepper {
+    background: #f8fafc;
+    padding: 1.5rem;
+    border-radius: 12px;
+}
+
+.step-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    animation: fadeSlide 0.3s ease;
+}
+
+.step-title {
+    color: #E31E24;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #E31E24;
+}
+
+.step-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+// Animation d'apparition
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: translateX(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+// Inputs modernes
+:host ::ng-deep {
+    .p-inputtext {
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        
+        &:focus {
+            box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.15);
+            border-color: #E31E24;
+        }
+    }
+
+    .p-select {
+        border-radius: 8px;
+        
+        &:focus-within {
+            box-shadow: 0 0 0 3px rgba(227, 30, 36, 0.15);
+        }
+    }
+
+    .p-button {
+        border-radius: 8px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+    }
+
+    // Stepper personnalisé
+    .p-stepper-header {
+        padding: 1rem;
+        
+        .p-stepper-number {
+            background: #E31E24;
+        }
+        
+        &.p-highlight .p-stepper-number {
+            background: #E31E24;
+        }
+    }
+}
+
+// Labels
+label {
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+// Champs
+.field {
+    margin-bottom: 1rem;
+}

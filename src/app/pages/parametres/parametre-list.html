@@ -1,0 +1,163 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card">
+            <!-- Header -->
+            <div class="flex justify-content-between align-items-center mb-4">
+                <h3 class="text-3xl font-bold m-0" style="color: #E31E24;">
+                    <i class="pi pi-cog mr-3"></i>
+                    Gestion des Paramètres
+                </h3>
+            </div>
+
+            <!-- Description -->
+            <p class="text-600 mb-4">
+                Configuration des paramètres système de sécurité et d'authentification.
+            </p>
+
+            <!-- Tableau -->
+            <p-table 
+                [value]="parametres" 
+                [loading]="loading"
+                [tableStyle]="{'min-width': '60rem'}"
+                styleClass="p-datatable-gridlines"
+            >
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th style="width: 20%;">Code paramètre</th>
+                        <th style="width: 35%;">Libellé paramètre</th>
+                        <th style="width: 20%;">Valeur paramètre</th>
+                        <th style="width: 15%; text-align: center;">Actions</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-parametre>
+                    <tr>
+                        <td>
+                            <strong style="color: #2C2C2C;">{{ parametre.codeParametre }}</strong>
+                        </td>
+                        <td>
+                            <div class="text-900">{{ parametre.libelleParametre }}</div>
+                            <small class="text-600">{{ parametre.description }}</small>
+                        </td>
+                        <td>
+                            <span 
+                                class="inline-flex align-items-center px-3 py-2 border-round font-bold"
+                                style="background: #f5f5f5; color: #E31E24;"
+                            >
+                                {{ parametre.valeurParametre }}
+                            </span>
+                        </td>
+                        <td style="text-align: center;">
+                            <p-button 
+                                label="Options" 
+                                icon="pi pi-pencil"
+                                severity="secondary"
+                                [outlined]="true"
+                                size="small"
+                                (onClick)="openEditDialog(parametre)"
+                                [disabled]="!parametre.modifiable"
+                            ></p-button>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td colspan="4" class="text-center py-8">
+                            <i class="pi pi-cog text-4xl text-400 mb-3"></i>
+                            <p class="text-500">Aucun paramètre trouvé</p>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Dialog Modification -->
+<p-dialog 
+    [(visible)]="showEditDialog" 
+    [header]="'Modifier le paramètre'"
+    [modal]="true"
+    [style]="{width: '40vw'}"
+    [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+>
+    <div class="flex flex-col gap-4" *ngIf="selectedParametre">
+        <!-- Code paramètre -->
+        <div>
+            <label class="block font-medium mb-2" style="color: #2C2C2C;">
+                Code paramètre
+            </label>
+            <input 
+                pInputText 
+                [value]="selectedParametre.codeParametre"
+                [disabled]="true"
+                class="w-full"
+                style="background: #f5f5f5;"
+            />
+        </div>
+
+        <!-- Libellé -->
+        <div>
+            <label class="block font-medium mb-2" style="color: #2C2C2C;">
+                Libellé
+            </label>
+            <input 
+                pInputText 
+                [value]="selectedParametre.libelleParametre"
+                [disabled]="true"
+                class="w-full"
+                style="background: #f5f5f5;"
+            />
+        </div>
+
+        <!-- Description -->
+        <div>
+            <label class="block font-medium mb-2" style="color: #2C2C2C;">
+                Description
+            </label>
+            <textarea 
+                pInputText 
+                [value]="selectedParametre.description"
+                [disabled]="true"
+                class="w-full"
+                rows="3"
+                style="background: #f5f5f5; resize: none;"
+            ></textarea>
+        </div>
+
+        <!-- Nouvelle valeur -->
+        <div>
+            <label class="block font-medium mb-2" style="color: #2C2C2C;">
+                Valeur <span style="color: #E31E24;">*</span>
+            </label>
+            <input 
+                pInputText 
+                [(ngModel)]="newValue"
+                class="w-full"
+                placeholder="Entrez la nouvelle valeur"
+            />
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-end gap-2">
+            <p-button 
+                label="Annuler" 
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="cancelEdit()"
+            ></p-button>
+            <p-button 
+                label="Enregistrer" 
+                icon="pi pi-check"
+                styleClass="p-button-danger"
+                (onClick)="saveParametre()"
+                [disabled]="!newValue"
+            ></p-button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- Toast -->
+<p-toast></p-toast>

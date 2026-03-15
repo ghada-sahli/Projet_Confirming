@@ -1,0 +1,167 @@
+<!-- src/app/pages/fournisseurs/fournisseur-form-dialog.component.html -->
+
+<p-dialog 
+    [(visible)]="visible"
+    [header]="mode === 'create' ? 'Ajouter un fournisseur' : 'Modifier le fournisseur'"
+    [modal]="true"
+    [style]="{width: '600px'}"
+    [closable]="true"
+    (onHide)="onDialogHide()"
+>
+    <form #fournisseurForm="ngForm">
+        <p-message 
+            *ngIf="errorMessage"
+            severity="error"
+            [text]="errorMessage"
+            styleClass="w-full mb-3"
+        ></p-message>
+
+        <div class="grid">
+            <!-- Raison Sociale -->
+            <div class="col-12">
+                <div class="field">
+                    <label for="raisonSociale" class="block mb-2 font-medium">
+                        Raison Sociale *
+                    </label>
+                    <input 
+                        pInputText 
+                        id="raisonSociale"
+                        [(ngModel)]="formData.raisonSociale"
+                        name="raisonSociale"
+                        required
+                        class="w-full"
+                        placeholder="Ex: ACME Corporation"
+                    />
+                </div>
+            </div>
+
+            <!-- NIF -->
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="nif" class="block mb-2 font-medium">
+                        NIF *
+                    </label>
+                    <input 
+                        pInputText 
+                        id="nif"
+                        [(ngModel)]="formData.nif"
+                        name="nif"
+                        required
+                        class="w-full"
+                        placeholder="Ex: 12345678"
+                        [disabled]="mode === 'edit'"
+                    />
+                    <small class="text-600" *ngIf="mode === 'edit'">
+                        Le NIF ne peut pas être modifié
+                    </small>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="email" class="block mb-2 font-medium">
+                        Email *
+                    </label>
+                    <input 
+                        pInputText 
+                        id="email"
+                        type="email"
+                        [(ngModel)]="formData.email"
+                        name="email"
+                        required
+                        class="w-full"
+                        placeholder="email@example.com"
+                    />
+                </div>
+            </div>
+
+            <!-- Téléphone -->
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="telephone" class="block mb-2 font-medium">
+                        Téléphone
+                    </label>
+                    <input 
+                        pInputText 
+                        id="telephone"
+                        [(ngModel)]="formData.telephone"
+                        name="telephone"
+                        class="w-full"
+                        placeholder="Ex: +216 12 345 678"
+                    />
+                </div>
+            </div>
+
+            <!-- Secteur d'activité -->
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="secteurActivite" class="block mb-2 font-medium">
+                        Secteur d'activité
+                    </label>
+                    <input 
+                        pInputText 
+                        id="secteurActivite"
+                        [(ngModel)]="formData.secteurActivite"
+                        name="secteurActivite"
+                        class="w-full"
+                        placeholder="Ex: Informatique"
+                    />
+                </div>
+            </div>
+
+            <!-- Adresse -->
+            <div class="col-12">
+                <div class="field">
+                    <label for="adresse" class="block mb-2 font-medium">
+                        Adresse
+                    </label>
+                    <input 
+                        pInputText 
+                        id="adresse"
+                        [(ngModel)]="formData.adresse"
+                        name="adresse"
+                        class="w-full"
+                        placeholder="Ex: 123 Avenue Habib Bourguiba, Tunis"
+                    />
+                </div>
+            </div>
+
+            <!-- Registre de commerce -->
+            <div class="col-12">
+                <div class="field">
+                    <label for="registreCommerce" class="block mb-2 font-medium">
+                        Registre de commerce
+                    </label>
+                    <input 
+                        pInputText 
+                        id="registreCommerce"
+                        [(ngModel)]="formData.registreCommerce"
+                        name="registreCommerce"
+                        class="w-full"
+                        placeholder="Ex: B123456789"
+                    />
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-end gap-2">
+            <p-button 
+                label="Annuler"
+                icon="pi pi-times"
+                styleClass="p-button-text"
+                (onClick)="onDialogHide()"
+                [disabled]="loading"
+            ></p-button>
+            <p-button 
+                [label]="mode === 'create' ? 'Créer' : 'Modifier'"
+                icon="pi pi-check"
+                (onClick)="save()"
+                [loading]="loading"
+                [disabled]="!fournisseurForm.valid"
+            ></p-button>
+        </div>
+    </ng-template>
+</p-dialog>

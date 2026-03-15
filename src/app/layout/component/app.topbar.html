@@ -1,0 +1,71 @@
+<div class="layout-topbar">
+    <!-- left: fixed-width logo container (uses existing CSS width:20rem) -->
+    <div class="layout-topbar-logo-container">
+        <button class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()">
+            <i class="pi pi-bars"></i>
+        </button>
+
+        <a class="layout-topbar-logo" routerLink="/">
+            <span class="text-2xl font-bold" style="color: var(--primary-color);">SI_CONFIRMING</span>
+        </a>
+    </div>
+    
+
+    <!-- right: actions float to the right using existing .layout-topbar-actions (margin-left:auto) -->
+    <div class="layout-topbar-actions flex items-center gap-3">
+        <div class="layout-config-menu">
+            <button type="button" class="layout-topbar-action" (click)="toggleDarkMode()">
+                <i [ngClass]="{ 'pi ': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
+            </button>
+            <div class="relative">
+                <button
+                    class="layout-topbar-action layout-topbar-action-highlight"
+                    pStyleClass="@next"
+                    enterFromClass="hidden"
+                    enterActiveClass="animate-scalein"
+                    leaveToClass="hidden"
+                    leaveActiveClass="animate-fadeout"
+                    [hideOnOutsideClick]="true"
+                >
+                    <i class="pi pi-palette"></i>
+                </button>
+                <app-configurator />
+            </div>
+        </div>
+
+        <button class="layout-topbar-menu-button layout-topbar-action" pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
+            <i class="pi pi-ellipsis-v"></i>
+        </button>
+
+        <div class="layout-topbar-menu hidden lg:block">
+            <div class="layout-topbar-menu-content flex items-center gap-3">
+                <button type="button" class="layout-topbar-action">
+                    <i class="pi pi-calendar"></i>
+                    <span>Calendar</span>
+                </button>
+                <button type="button" class="layout-topbar-action">
+                    <i class="pi pi-inbox"></i>
+                    <span>Messages</span>
+                </button>
+                <button type="button" class="layout-topbar-action relative" (click)="goToProfile()">
+                    <i class="pi pi-user"></i>
+                    <span>Profile</span>
+                    <span *ngIf="showBadge" aria-hidden="true" style="position:absolute; top:6px; right:6px; width:10px; height:10px; border-radius:50%; background:#e53935; box-shadow:0 0 0 2px rgba(255,255,255,0.6);"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <button 
+    type="button" 
+    class="layout-topbar-action"
+    (click)="logout()"
+    pTooltip="Se déconnecter"
+>
+    <i class="pi pi-sign-out"></i>
+    <span>Déconnexion</span>
+</button>
+<!-- Tout votre HTML existant -->
+
+<!-- Confirm Dialog pour la déconnexion -->
+<p-confirmDialog></p-confirmDialog>
+</div>

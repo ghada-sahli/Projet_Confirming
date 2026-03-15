@@ -1,0 +1,110 @@
+<!-- src/app/pages/fournisseurs/fournisseur-list.component.html -->
+
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="card">
+    <div class="flex justify-content-between align-items-center mb-4">
+        <h2 class="text-900 font-bold text-3xl m-0">
+            {{ isClient ? 'Mes Fournisseurs' : 'Fournisseurs' }}
+        </h2>
+        <p-button 
+            *ngIf="isClient"
+            label="Ajouter un fournisseur"
+            icon="pi pi-plus"
+            (onClick)="openCreateDialog()"
+            styleClass="p-button-success"
+        ></p-button>
+    </div>
+
+    <p-table 
+        [value]="fournisseurs" 
+        [loading]="loading"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="['raisonSociale', 'email', 'nif', 'login']"
+        responsiveLayout="scroll"
+    >
+        <ng-template pTemplate="header">
+            <tr>
+                <th *ngIf="!isClient" pSortableColumn="login">
+                    Login <p-sortIcon field="login"></p-sortIcon>
+                </th>
+                <th pSortableColumn="raisonSociale">
+                    Raison Sociale <p-sortIcon field="raisonSociale"></p-sortIcon>
+                </th>
+                <th pSortableColumn="nif">
+                    NIF <p-sortIcon field="nif"></p-sortIcon>
+                </th>
+                <th pSortableColumn="email">
+                    Email <p-sortIcon field="email"></p-sortIcon>
+                </th>
+                <th>Téléphone</th>
+                <th>Secteur</th>
+                <th pSortableColumn="statut">
+                    Statut <p-sortIcon field="statut"></p-sortIcon>
+                </th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-fournisseur>
+            <tr>
+                <td *ngIf="!isClient">
+                    <span class="font-bold text-primary">{{ fournisseur.login }}</span>
+                </td>
+                <td>
+                    <div class="font-semibold text-900">{{ fournisseur.raisonSociale }}</div>
+                    <small class="text-600" *ngIf="fournisseur.adresse">{{ fournisseur.adresse }}</small>
+                </td>
+                <td>{{ fournisseur.nif }}</td>
+                <td>{{ fournisseur.email }}</td>
+                <td>{{ fournisseur.telephone || '-' }}</td>
+                <td>{{ fournisseur.secteurActivite || '-' }}</td>
+                <td>
+                    <p-tag 
+                        [value]="fournisseur.statut" 
+                        [severity]="getStatutSeverity(fournisseur.statut)"
+                    ></p-tag>
+                </td>
+                <td>
+                    <div class="flex gap-2">
+                        <p-button 
+                            icon="pi pi-pencil"
+                            styleClass="p-button-rounded p-button-text"
+                            (onClick)="openEditDialog(fournisseur)"
+                            pTooltip="Modifier"
+                        ></p-button>
+                        <p-button 
+                            *ngIf="isClient"
+                            icon="pi pi-trash"
+                            styleClass="p-button-rounded p-button-text p-button-danger"
+                            (onClick)="confirmDelete(fournisseur)"
+                            pTooltip="Retirer"
+                        ></p-button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td [attr.colspan]="isClient ? 7 : 8" class="text-center py-5">
+                    <i class="pi pi-inbox text-4xl text-400 mb-3"></i>
+                    <p class="text-600">
+                        {{ isClient ? 'Aucun fournisseur ajouté' : 'Aucun fournisseur trouvé' }}
+                    </p>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<!-- Dialog Formulaire -->
+<app-fournisseur-form-dialog
+    [(visible)]="displayDialog"
+    [fournisseur]="selectedFournisseur"
+    [mode]="dialogMode"
+    (onSave)="handleSave()"
+></app-fournisseur-form-dialog>

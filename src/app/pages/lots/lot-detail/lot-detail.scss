@@ -1,0 +1,12 @@
+// src/app/pages/lots/lot-detail/lot-detail.component.scss
+
+:host ::ng-deep {
+    .p-card {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        
+        .p-card-body {
+            padding: 1.5rem;
+        }
+    }
+}

@@ -1,0 +1,14 @@
+// src/app/pages/fournisseurs/fournisseur-form-dialog.component.scss
+
+.field {
+    margin-bottom: 1.5rem;
+
+    label {
+        color: var(--text-color);
+    }
+
+    small {
+        display: block;
+        margin-top: 0.25rem;
+    }
+}

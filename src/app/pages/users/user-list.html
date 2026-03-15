@@ -1,0 +1,280 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card">
+            <!-- Header dynamique avec titre selon le type -->
+            <div class="flex justify-content-between align-items-start mb-5">
+                <div class="flex-1">
+                    <h3 class="text-3xl font-bold m-0 mb-2" style="color: #E31E24;">
+                        <i [class]="'pi ' + pageIcon + ' mr-3'"></i>
+                        {{ pageTitle }}
+                    </h3>
+                    <p class="text-600 m-0 mb-4">
+                        @if (typeFilter) {
+                            Gérer les {{ pageTitle.toLowerCase() }}
+                        } @else {
+                            Gérer les comptes utilisateurs du système
+                        }
+                    </p>
+                    
+                    <!-- Statistiques adaptées au filtre -->
+                    <div class="flex flex-wrap gap-4 align-items-center mt-4">
+                        <div class="flex align-items-center gap-2">
+                            <i [class]="'pi ' + pageIcon + ' text-400'"></i>
+                            <span class="text-500 text-sm">Total:</span>
+                            <span class="text-900 font-bold text-xl">{{ getTotalCount() }}</span>
+                        </div>
+                        
+                        <div class="border-left-1 surface-border" style="height: 20px;"></div>
+                        
+                        <div class="flex align-items-center gap-2">
+                            <i class="pi pi-check-circle text-green-500"></i>
+                            <span class="text-500 text-sm">Actifs:</span>
+                            <span class="text-900 font-bold text-xl">{{ getActiveCount() }}</span>
+                            <span class="text-green-600 text-xs">({{ getActivePercentage() }}%)</span>
+                        </div>
+                        
+                        <div class="border-left-1 surface-border" style="height: 20px;"></div>
+                        
+                        <div class="flex align-items-center gap-2">
+                            <i class="pi pi-lock text-red-500"></i>
+                            <span class="text-500 text-sm">Bloqués:</span>
+                            <span class="text-900 font-bold text-xl">{{ getBlockedCount() }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p-button 
+                    [label]="typeFilter ? 'Ajouter ' + pageTitle.slice(0, -1) : 'Ajouter un utilisateur'"
+                    icon="pi pi-plus"
+                    styleClass="p-button-danger"
+                    [raised]="true"
+                    (onClick)="openCreateDialog()"
+                ></p-button>
+            </div>
+
+            <!-- Barre de recherche -->
+            <div class="flex flex-wrap gap-3 mb-4 align-items-center">
+                <span class="p-input-icon-left flex-1" style="min-width: 250px;">
+                    <i class="pi pi-search"></i>
+                    <input 
+                        pInputText 
+                        type="text" 
+                        [(ngModel)]="searchValue"
+                        (input)="applyFilters()"
+                        placeholder="Rechercher par login, email..."
+                        class="w-full"
+                    />
+                </span>
+            </div>
+
+            <!-- Tableau -->
+            <p-table 
+                [value]="filteredUsers" 
+                [loading]="loading"
+                [paginator]="true"
+                [rows]="10"
+                [showCurrentPageReport]="true"
+                [globalFilterFields]="['login', 'email', 'typeUtilisateur']"
+                [rowsPerPageOptions]="[10, 25, 50]"
+                currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} utilisateurs"
+                [tableStyle]="{'min-width': '75rem'}"
+                styleClass="p-datatable-gridlines p-datatable-striped"
+                [sortField]="'dateCreation'"
+                [sortOrder]="-1"
+            >
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th pSortableColumn="login" style="min-width: 12rem;">
+                            Login <p-sortIcon field="login"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="email" style="min-width: 15rem;">
+                            Email <p-sortIcon field="email"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="typeUtilisateur" style="min-width: 10rem;">
+                            Type <p-sortIcon field="typeUtilisateur"></p-sortIcon>
+                        </th>
+                        <th style="min-width: 10rem;">Groupe</th>
+                        <th style="min-width: 10rem;">Banque</th>
+                        <!-- ✅ NOUVEAU : Colonne conditionnelle pour les fournisseurs -->
+                        <th *ngIf="typeFilter === 'FOURNISSEUR'" style="min-width: 15rem;">
+                            Clients associés
+                        </th>
+                        <th pSortableColumn="statut" style="min-width: 8rem;">
+                            Statut <p-sortIcon field="statut"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="dateCreation" style="min-width: 10rem;">
+                            Date création <p-sortIcon field="dateCreation"></p-sortIcon>
+                        </th>
+                        <th style="width: 12rem;">Actions</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-user>
+                    <tr [ngClass]="{'surface-ground': user.bloque}">
+                        <td>
+                            <div class="flex align-items-center">
+                                <strong>{{ user.login }}</strong>
+                                <p-tag 
+                                    *ngIf="user.premiereConnexion" 
+                                    value="Nouveau"
+                                    severity="warn"
+                                    icon="pi pi-exclamation-circle"
+                                    class="ml-2"
+                                    [style]="{'font-size': '0.7rem'}"
+                                ></p-tag>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-600">{{ user.email }}</span>
+                        </td>
+                        <td>
+                            <p-tag 
+                                [value]="getTypeLabel(user.typeUtilisateur)" 
+                                [severity]="getTypeSeverity(user.typeUtilisateur)"
+                                [icon]="getTypeIcon(user.typeUtilisateur)"
+                            ></p-tag>
+                        </td>
+                        <td>
+                            <span *ngIf="user.groupe" class="font-semibold" style="color: #E31E24;">
+                                <i class="pi pi-sitemap mr-2"></i>{{ user.groupe.nomGroupe }}
+                            </span>
+                            <span *ngIf="!user.groupe" class="text-400">
+                                <i class="pi pi-minus"></i>
+                            </span>
+                        </td>
+                        <td>
+                            <span *ngIf="user.banque" class="text-700">
+                                <i class="pi pi-building mr-2"></i>{{ user.banque.nom }}
+                            </span>
+                            <span *ngIf="!user.banque" class="text-400">
+                                <i class="pi pi-minus"></i>
+                            </span>
+                        </td>
+                        <!-- ✅ NOUVEAU : Affichage des clients associés pour les fournisseurs -->
+                        <td *ngIf="typeFilter === 'FOURNISSEUR'">
+                            <div *ngIf="isLoadingClients(user.id)" class="flex align-items-center gap-2">
+                                <i class="pi pi-spin pi-spinner text-400"></i>
+                                <span class="text-400 text-sm">Chargement...</span>
+                            </div>
+                            <div *ngIf="!isLoadingClients(user.id)">
+                                <div *ngIf="getClients(user.id).length > 0" class="flex flex-wrap gap-1">
+                                    <p-tag 
+                                        *ngFor="let client of getClients(user.id)"
+                                        [value]="client.raisonSociale"
+                                        severity="success"
+                                        icon="pi pi-building"
+                                        [style]="{'font-size': '0.75rem'}"
+                                    ></p-tag>
+                                </div>
+                                <div *ngIf="getClients(user.id).length === 0" class="text-400 text-sm">
+                                    <i class="pi pi-info-circle mr-1"></i>
+                                    Aucun client
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <p-tag 
+                                *ngIf="user.bloque"
+                                value="BLOQUÉ" 
+                                severity="danger"
+                                icon="pi pi-lock"
+                            ></p-tag>
+                            <p-tag 
+                                *ngIf="!user.bloque"
+                                [value]="user.statut" 
+                                [severity]="$any(getSeverity(user.statut))"
+                                [icon]="getStatutIcon(user.statut)"
+                            ></p-tag>
+                        </td>
+                        <td>
+                            <span class="text-600">{{ user.dateCreation | date:'dd/MM/yyyy' }}</span>
+                            <br>
+                            <span class="text-400 text-xs">{{ user.dateCreation | date:'HH:mm' }}</span>
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <p-button 
+                                    icon="pi pi-pencil" 
+                                    severity="info"
+                                    [text]="true"
+                                    [rounded]="true"
+                                    pTooltip="Modifier"
+                                    tooltipPosition="top"
+                                    (onClick)="openEditDialog(user)"
+                                ></p-button>
+                                
+                                <p-button 
+                                    [icon]="user.bloque ? 'pi pi-unlock' : 'pi pi-lock'"
+                                    [severity]="user.bloque ? 'success' : 'warn'"
+                                    [text]="true"
+                                    [rounded]="true"
+                                    [pTooltip]="user.bloque ? 'Débloquer' : 'Bloquer'"
+                                    tooltipPosition="top"
+                                    (onClick)="toggleBlockUser(user)"
+                                ></p-button>
+                                
+                                <p-button 
+                                    icon="pi pi-key" 
+                                    severity="secondary"
+                                    [text]="true"
+                                    [rounded]="true"
+                                    pTooltip="Réinitialiser mot de passe"
+                                    tooltipPosition="top"
+                                    (onClick)="resetPassword(user)"
+                                ></p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td [attr.colspan]="typeFilter === 'FOURNISSEUR' ? 9 : 8" class="text-center py-8">
+                            <div class="flex flex-column align-items-center">
+                                <i [class]="'pi ' + pageIcon + ' text-6xl text-300 mb-4'"></i>
+                                <p class="text-600 text-xl font-semibold">
+                                    Aucun {{ typeFilter ? pageTitle.toLowerCase() : 'utilisateur' }} trouvé
+                                </p>
+                                <p class="text-500 mt-2">Essayez de modifier vos critères de recherche</p>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+                
+                <ng-template pTemplate="loadingbody">
+                    <tr>
+                        <td [attr.colspan]="typeFilter === 'FOURNISSEUR' ? 9 : 8">
+                            <div class="flex align-items-center justify-content-center p-5">
+                                <p-progressSpinner></p-progressSpinner>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Dialog Formulaire -->
+<p-dialog 
+    [(visible)]="showDialog" 
+    [header]="dialogMode === 'create' ? 'Ajouter un utilisateur' : 'Modifier un utilisateur'"
+    [modal]="true"
+    [style]="{width: '50vw'}"
+    [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+    (onHide)="onDialogClose()"
+>
+    <app-user-form-dialog 
+        [user]="selectedUser"
+        [mode]="dialogMode"
+        [typeFilter]="typeFilter"
+        (onSave)="onUserSaved()"
+        (onCancel)="onDialogClose()"
+    ></app-user-form-dialog>
+</p-dialog>
+
+<!-- Toast -->
+<p-toast></p-toast>
+
+<!-- Confirm Dialog -->
+<p-confirmDialog></p-confirmDialog>

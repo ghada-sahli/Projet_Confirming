@@ -1,0 +1,160 @@
+<div class="grid">
+    <div class="col-12">
+        <div class="card">
+
+            <!-- Header -->
+            <div class="mb-5">
+                <h3 class="text-3xl font-bold m-0 mb-2" style="color: #E31E24;">
+                    <i class="pi pi-plus mr-3"></i>
+                    Injecter un lot de factures
+                </h3>
+                <p class="text-600 m-0">
+                    Uploadez votre fichier Excel contenant vos factures
+                </p>
+            </div>
+
+            <!-- Info formats acceptés -->
+            <div class="surface-100 p-3 border-round mb-5">
+                <div class="flex align-items-center gap-3">
+                    <i class="pi pi-info-circle text-blue-500 text-2xl"></i>
+                    <div>
+                        <p class="m-0 font-semibold">Formats acceptés :</p>
+                        <p class="m-0 text-sm text-600">
+                            • Format 1 feuille : onglet "Confirming_Global" 
+                            (Type 01 Header / Type 02 Factures / Type 03 Footer)
+                        </p>
+                        <p class="m-0 text-sm text-600">
+                            • Format 3 feuilles : 
+                            "EnTete_Fichier" / "Corps_Factures" / "Pied_Fichier"
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone upload -->
+            <p-card class="mb-5">
+                <p-fileUpload
+                    name="fichier"
+                    [multiple]="false"
+                    accept=".xlsx,.xls"
+                    [maxFileSize]="10000000"
+                    [auto]="false"
+                    [customUpload]="true"
+                    (onSelect)="onFileSelect($event)"
+                    [showUploadButton]="false"
+                    [showCancelButton]="false"
+                    chooseLabel="Parcourir"
+                    chooseIcon="pi pi-file-excel"
+                >
+                    <ng-template pTemplate="content">
+                        <!-- Pas de fichier sélectionné -->
+                        <div class="text-center p-5" *ngIf="!fichierSelectionne">
+                            <i class="pi pi-cloud-upload text-6xl text-400 mb-3"></i>
+                            <p class="text-600 text-xl mb-2">
+                                Glissez-déposez votre fichier Excel ici
+                            </p>
+                            <p class="text-500 text-sm">
+                                Maximum 10 MB • .xlsx ou .xls uniquement
+                            </p>
+                        </div>
+
+                        <!-- Fichier sélectionné -->
+                        <div *ngIf="fichierSelectionne"
+                             class="surface-100 p-4 border-round">
+                            <div class="flex align-items-center gap-3">
+                                <i class="pi pi-file-excel text-green-600 text-4xl"></i>
+                                <div class="flex-1">
+                                    <p class="m-0 font-bold text-lg">
+                                        {{ fichierSelectionne.name }}
+                                    </p>
+                                    <p class="m-0 text-sm text-500">
+                                        {{ fichierSelectionne.size / 1024 | number:'1.0-0' }} KB
+                                    </p>
+                                </div>
+                                <i class="pi pi-check-circle text-green-500 text-3xl"></i>
+                            </div>
+                        </div>
+                    </ng-template>
+                </p-fileUpload>
+            </p-card>
+
+            <!-- Loader -->
+            <div *ngIf="uploading" class="text-center mb-5">
+                <i class="pi pi-spin pi-spinner text-5xl text-primary"></i>
+                <p class="mt-3 text-600 text-lg">
+                    Traitement en cours : extraction, validation et injection...
+                </p>
+            </div>
+
+            <!-- Résultat -->
+            <div *ngIf="resultat && !uploading" class="mb-5">
+                <p-card>
+                    <ng-template pTemplate="header">
+                        <div class="p-3">
+                            <h4 class="m-0">
+                                <i class="pi pi-chart-bar mr-2"></i>
+                                Résultat du traitement
+                            </h4>
+                        </div>
+                    </ng-template>
+                    <div class="grid text-center">
+                        <div class="col-12 md:col-3">
+                            <i class="pi pi-inbox text-2xl text-primary mb-2"></i>
+                            <p class="text-500 text-sm m-0">Numéro lot</p>
+                            <p class="font-bold text-xl text-primary m-0">
+                                {{ resultat.numeroLot }}
+                            </p>
+                        </div>
+                        <div class="col-12 md:col-3">
+                            <i class="pi pi-check-circle text-2xl text-green-500 mb-2"></i>
+                            <p class="text-500 text-sm m-0">Factures valides</p>
+                            <p class="font-bold text-xl text-green-500 m-0">
+                                {{ resultat.nombreFacturesValides }}
+                            </p>
+                        </div>
+                        <div class="col-12 md:col-3">
+                            <i class="pi pi-times-circle text-2xl text-red-500 mb-2"></i>
+                            <p class="text-500 text-sm m-0">Factures rejetées</p>
+                            <p class="font-bold text-xl text-red-500 m-0">
+                                {{ resultat.nombreFacturesRejetees }}
+                            </p>
+                        </div>
+                        <div class="col-12 md:col-3">
+                            <i class="pi pi-dollar text-2xl text-blue-500 mb-2"></i>
+                            <p class="text-500 text-sm m-0">Montant total</p>
+                            <p class="font-bold text-xl m-0">
+                                {{ resultat.montantTotal | number:'1.2-2' }} TND
+                            </p>
+                        </div>
+                    </div>
+                    <p class="text-center text-500 text-sm mt-3">
+                        Redirection vers le lot dans 2 secondes...
+                    </p>
+                </p-card>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3 justify-content-end">
+                <p-button
+                    label="Annuler"
+                    icon="pi pi-times"
+                    severity="secondary"
+                    [outlined]="true"
+                    (onClick)="annuler()"
+                    [disabled]="uploading"
+                ></p-button>
+
+                <p-button
+                    label="Traiter le fichier"
+                    icon="pi pi-upload"
+                    styleClass="p-button-danger"
+                    [disabled]="!peutUploader()"
+                    [loading]="uploading"
+                    (onClick)="uploadFichier()"
+                ></p-button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-toast></p-toast>

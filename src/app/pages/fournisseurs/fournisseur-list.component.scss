@@ -1,0 +1,22 @@
+// src/app/pages/fournisseurs/fournisseur-list.component.scss
+
+:host ::ng-deep {
+    .p-datatable {
+        .p-datatable-header {
+            background: var(--surface-card);
+            border: none;
+        }
+
+        .p-datatable-thead > tr > th {
+            background: var(--surface-100);
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .p-datatable-tbody > tr {
+            &:hover {
+                background: var(--surface-hover);
+            }
+        }
+    }
+}

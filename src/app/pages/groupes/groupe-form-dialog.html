@@ -1,0 +1,54 @@
+<div class="flex flex-col gap-4">
+    <!-- Message d'erreur -->
+    <p-message 
+        *ngIf="errorMessage" 
+        severity="error" 
+        [text]="errorMessage"
+        styleClass="w-full"
+    ></p-message>
+
+    <!-- Nom du groupe -->
+    <div>
+        <p-floatlabel>
+            <input 
+                pInputText 
+                id="nomGroupe" 
+                [(ngModel)]="formData.nomGroupe"
+                class="w-full"
+                [disabled]="loading"
+            />
+            <label for="nomGroupe">Nom du groupe <span style="color: #E31E24;">*</span></label>
+        </p-floatlabel>
+    </div>
+
+    <!-- Description -->
+    <div>
+        <label for="description" class="block font-medium mb-2">Description</label>
+        <textarea
+            id="description"
+            [(ngModel)]="formData.description"
+            rows="4"
+            class="w-full"
+            [disabled]="loading"
+            placeholder="Décrivez le rôle et les responsabilités de ce groupe..."
+        ></textarea>
+    </div>
+
+    <!-- Boutons -->
+    <div class="flex justify-content-end gap-2 mt-4">
+        <p-button 
+            label="Annuler" 
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="cancel()"
+            [disabled]="loading"
+        ></p-button>
+        <p-button 
+            [label]="mode === 'create' ? 'Créer' : 'Modifier'" 
+            icon="pi pi-check"
+            styleClass="p-button-danger"
+            (onClick)="save()"
+            [loading]="loading"
+        ></p-button>
+    </div>
+</div>

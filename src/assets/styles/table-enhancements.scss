@@ -1,0 +1,400 @@
+/* ============================================
+   TABLE ENHANCEMENTS - Design Minimaliste
+   Palette: Rouge #C41E1A + Gris + Blanc
+   ============================================ */
+
+/* Variables - Palette Minimaliste */
+$red: #C41E1A;
+$gray-dark: #374151;
+$gray-medium: #6B7280;
+$gray-light: #E5E7EB;
+$gray-lighter: #F9FAFB;
+$white: #FFFFFF;
+
+/* ============================================
+   TABLEAUX - Style Minimaliste
+   ============================================ */
+
+::ng-deep .p-datatable {
+  .p-datatable-wrapper {
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: none;
+    border: 1px solid $gray-light;
+  }
+
+  /* En-tête du tableau */
+  .p-datatable-thead>tr>th {
+    background: $white;
+    border-bottom: 2px solid $red;
+    color: $gray-dark;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+    transition: none;
+
+    /* Icônes de tri */
+    .p-sortable-column-icon {
+      color: $red;
+    }
+  }
+
+  /* Corps du tableau */
+  .p-datatable-tbody>tr {
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid $gray-light;
+
+    /* Effet hover simple */
+    &:hover {
+      background: $gray-lighter;
+    }
+
+    /* Cellules */
+    >td {
+      padding: 1rem;
+      vertical-align: middle;
+      color: $gray-dark;
+
+      strong {
+        color: $gray-dark;
+        font-weight: 600;
+      }
+
+      small {
+        font-size: 0.875rem;
+        color: $gray-medium;
+      }
+    }
+
+    /* Ligne alternée */
+    &:nth-child(even) {
+      background-color: transparent;
+    }
+
+    &:nth-child(even):hover {
+      background: $gray-lighter;
+    }
+  }
+
+  /* Message vide */
+  .p-datatable-emptymessage>td {
+    padding: 3rem 1rem !important;
+    text-align: center;
+    color: $gray-medium;
+  }
+}
+
+/* ============================================
+   TAGS DE STATUT - Style Minimaliste
+   ============================================ */
+
+::ng-deep .p-tag {
+  font-weight: 600;
+  padding: 0.375rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  letter-spacing: 0.3px;
+  box-shadow: none;
+  border: 1px solid;
+  background: $white;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  /* Statut Success */
+  &.p-tag-success {
+    background: $white;
+    color: #16a34a;
+    border-color: #16a34a;
+  }
+
+  /* Statut Danger */
+  &.p-tag-danger {
+    background: $white;
+    color: $red;
+    border-color: $red;
+  }
+
+  /* Statut Warning */
+  &.p-tag-warn {
+    background: $white;
+    color: #d97706;
+    border-color: #d97706;
+  }
+
+  /* Statut Info */
+  &.p-tag-info {
+    background: $white;
+    color: #2563eb;
+    border-color: #2563eb;
+  }
+
+  /* Statut Secondary */
+  &.p-tag-secondary {
+    background: $white;
+    color: $gray-medium;
+    border-color: $gray-light;
+  }
+}
+
+/* ============================================
+   BOUTONS - Style Minimaliste
+   ============================================ */
+
+::ng-deep .p-button {
+  transition: opacity 0.2s ease;
+  border-radius: 4px;
+  font-weight: 500;
+
+  /* Boutons ronds (icônes) */
+  &.p-button-rounded {
+    &:hover:not(:disabled) {
+      opacity: 0.8;
+    }
+  }
+
+  /* Boutons texte */
+  &.p-button-text {
+    &:hover:not(:disabled) {
+      background-color: $gray-lighter;
+    }
+  }
+
+  /* Bouton danger (rouge) */
+  &.p-button-danger:not(.p-button-text):not(.p-button-outlined) {
+    background: $red;
+    border: none;
+    box-shadow: none;
+
+    &:hover:not(:disabled) {
+      background: #A81916;
+      opacity: 0.9;
+    }
+  }
+
+  /* Bouton raised */
+  &.p-button-raised {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+    &:hover:not(:disabled) {
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+  }
+}
+
+/* ============================================
+   PAGINATION - Style Minimaliste
+   ============================================ */
+
+::ng-deep .p-paginator {
+  background: transparent;
+  border: none;
+  padding: 1rem;
+
+  .p-paginator-current {
+    color: $gray-medium;
+    font-weight: 500;
+  }
+
+  .p-paginator-pages .p-paginator-page {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+    border: 1px solid $gray-light;
+
+    &:hover {
+      background: $gray-lighter;
+      border-color: $red;
+    }
+
+    &.p-highlight {
+      background: $red;
+      color: $white;
+      border-color: $red;
+    }
+  }
+
+  .p-paginator-first,
+  .p-paginator-prev,
+  .p-paginator-next,
+  .p-paginator-last {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+    border: 1px solid $gray-light;
+
+    &:hover:not(:disabled) {
+      background: $gray-lighter;
+      border-color: $red;
+    }
+  }
+}
+
+/* ============================================
+   BARRE DE RECHERCHE - Style Minimaliste
+   ============================================ */
+
+::ng-deep .p-input-icon-left {
+  >input {
+    border-radius: 4px;
+    border: 1px solid $gray-light;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    transition: border-color 0.2s ease;
+    font-size: 0.875rem;
+
+    &:focus {
+      border-color: $red;
+      box-shadow: none;
+      outline: none;
+    }
+
+    &::placeholder {
+      color: $gray-medium;
+    }
+  }
+
+  >i {
+    color: $gray-medium;
+  }
+
+  &:focus-within>i {
+    color: $red;
+  }
+}
+
+/* ============================================
+   CARDS - Style Minimaliste
+   ============================================ */
+
+::ng-deep .card {
+  border-radius: 4px;
+  box-shadow: none;
+  transition: none;
+  border: 1px solid $gray-light;
+  background: $white;
+
+  /* En-têtes de cards */
+  h3,
+  h4 {
+    position: relative;
+    display: inline-block;
+    color: $gray-dark;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 40px;
+      height: 2px;
+      background: $red;
+      border-radius: 0;
+    }
+  }
+}
+
+/* ============================================
+   ANIMATIONS - Minimales
+   ============================================ */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animation de chargement */
+::ng-deep .p-datatable-loading-icon {
+  color: $red;
+}
+
+/* ============================================
+   MODE SOMBRE - Ajustements
+   ============================================ */
+
+.app-dark {
+  ::ng-deep .p-datatable {
+    .p-datatable-wrapper {
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .p-datatable-thead>tr>th {
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.9);
+      border-bottom-color: $red;
+    }
+
+    .p-datatable-tbody>tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      >td {
+        color: rgba(255, 255, 255, 0.9);
+
+        strong {
+          color: rgba(255, 255, 255, 0.95);
+        }
+      }
+    }
+  }
+
+  ::ng-deep .card {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  ::ng-deep .p-input-icon-left>input {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.9);
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    &:focus {
+      border-color: $red;
+    }
+  }
+
+  ::ng-deep .p-tag {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* ============================================
+   RESPONSIVE - Optimisations mobiles
+   ============================================ */
+
+@media (max-width: 768px) {
+  ::ng-deep .p-datatable {
+    .p-datatable-thead>tr>th {
+      padding: 0.75rem 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    .p-datatable-tbody>tr>td {
+      padding: 0.75rem 0.5rem;
+    }
+  }
+
+  ::ng-deep .p-tag {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.6rem;
+  }
+}

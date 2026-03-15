@@ -1,0 +1,58 @@
+// ========== PREMIUM ACCOUNT STYLES ==========
+
+.account-page {
+    background: linear-gradient(
+        180deg,
+        var(--surface-ground),
+        var(--surface-card)
+    );
+    padding: 2rem;
+    border-radius: 18px;
+}
+
+.premium-card {
+    border-radius: 16px !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05) !important;
+    border: 1px solid var(--surface-border) !important;
+    transition: all 0.25s ease !important;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08) !important;
+    }
+}
+
+.mb-section {
+    margin-bottom: 2rem;
+}
+
+// Boutons premium
+.p-button {
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+}
+
+.p-button-lg {
+    padding: 1rem 1.5rem !important;
+    font-size: 1rem !important;
+}
+
+// Float labels premium
+.p-float-label {
+    label {
+        font-weight: 500 !important;
+        color: var(--text-color-secondary) !important;
+    }
+}
+
+// Avatar shadow
+.p-avatar.shadow-3 {
+    box-shadow: 0 8px 20px rgba(227, 30, 36, 0.2) !important;
+}
+
+// Cards responsive
+@media (max-width: 991px) {
+    .account-page {
+        padding: 1rem;
+    }
+}

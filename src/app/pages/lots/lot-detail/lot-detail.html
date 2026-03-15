@@ -1,0 +1,361 @@
+<p>lot-detail works!</p>
+<!-- src/app/pages/lots/lot-detail/lot-detail.component.html -->
+
+<div class="grid">
+    <div class="col-12">
+        <div class="card">
+            <!-- Loader -->
+            <div *ngIf="loading" class="text-center py-8">
+                <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+                <p class="mt-3 text-600">Chargement du lot...</p>
+            </div>
+
+            <!-- Contenu -->
+            <div *ngIf="!loading && lot">
+                <!-- Header -->
+                <div class="flex justify-content-between align-items-start mb-5">
+                    <div class="flex-1">
+                        <div class="flex align-items-center gap-3 mb-3">
+                            <p-button
+                                icon="pi pi-arrow-left"
+                                [text]="true"
+                                [rounded]="true"
+                                severity="secondary"
+                                (onClick)="retour()"
+                            ></p-button>
+                            <h3 class="text-3xl font-bold m-0" style="color: #E31E24;">
+                                {{ lot.numeroLot }}
+                            </h3>
+                            <p-tag 
+                                [value]="getStatutLotLabel(lot.statut)" 
+                                [severity]="getStatutLotSeverity(lot.statut)"
+                                [icon]="'pi ' + getStatutLotIcon(lot.statut)"
+                            ></p-tag>
+                        </div>
+                    </div>
+
+                    <p-button
+                        label="Supprimer le lot"
+                        icon="pi pi-trash"
+                        severity="danger"
+                        [outlined]="true"
+                        (onClick)="supprimerLot()"
+                        [disabled]="lot.statut === 'FINANCE' || lot.statut === 'EN_COURS_FINANCEMENT'"
+                    ></p-button>
+                </div>
+
+                <!-- Informations du lot -->
+                <div class="grid mb-5">
+                    <div class="col-12 md:col-3">
+                        <p-card>
+                            <div class="text-center">
+                                <i class="pi pi-calendar text-4xl text-primary mb-3"></i>
+                                <p class="text-500 text-sm m-0">Date de création</p>
+                                <p class="text-900 font-bold text-xl m-0">
+                                    {{ lot.dateIntegration | date:'dd/MM/yyyy' }}
+                                </p>
+                                <p class="text-400 text-xs">{{ lot.heureIntegration }}</p>
+                            </div>
+                        </p-card>
+                    </div>
+
+                    <div class="col-12 md:col-3">
+                        <p-card>
+                            <div class="text-center">
+                                <i class="pi pi-file text-4xl text-blue-500 mb-3"></i>
+                                <p class="text-500 text-sm m-0">Nombre de factures</p>
+                                <p class="text-900 font-bold text-xl m-0">
+                                    {{ lot.nombreFactures }}
+                                </p>
+                            </div>
+                        </p-card>
+                    </div>
+
+                    <div class="col-12 md:col-3">
+                        <p-card>
+                            <div class="text-center">
+                                <i class="pi pi-dollar text-4xl text-green-500 mb-3"></i>
+                                <p class="text-500 text-sm m-0">Montant total</p>
+                                <p class="text-900 font-bold text-xl m-0">
+                                    {{ lot.montantTotal | number:'1.2-2' }}
+                                </p>
+                                <p class="text-400 text-xs">TND</p>
+                            </div>
+                        </p-card>
+                    </div>
+
+                    <div class="col-12 md:col-3">
+                        <p-card>
+                            <div class="text-center">
+                                <i class="pi pi-building text-4xl text-orange-500 mb-3"></i>
+                                <p class="text-500 text-sm m-0">Client</p>
+                                <p class="text-900 font-bold text-lg m-0">
+                                    {{ lot.donneurOrdre.raisonSociale }}
+                                </p>
+                            </div>
+                        </p-card>
+                    </div>
+                </div>
+
+                <!-- Statistiques factures -->
+                <div class="flex gap-4 mb-4">
+                    <div class="flex align-items-center gap-2">
+                        <i class="pi pi-check-circle text-green-500"></i>
+                        <span class="text-500 text-sm">Valides:</span>
+                        <span class="font-bold text-green-500">
+                            {{ getFacturesValides() }}
+                        </span>
+                    </div>
+                    <div class="flex align-items-center gap-2">
+                        <i class="pi pi-times-circle text-red-500"></i>
+                        <span class="text-500 text-sm">Rejetées:</span>
+                        <span class="font-bold text-red-500">
+                            {{ getFacturesRejetees() }}
+                        </span>
+                    </div>
+                    <div class="flex align-items-center gap-2">
+                        <i class="pi pi-clock text-orange-500"></i>
+                        <span class="text-500 text-sm">En attente:</span>
+                        <span class="font-bold text-orange-500">
+                            {{ getFacturesEnAttente() }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Liste des factures -->
+                <div class="mb-4">
+                    <h4 class="text-xl font-semibold mb-3">
+                        <i class="pi pi-list mr-2"></i>
+                        Factures du lot
+                    </h4>
+                </div>
+
+                <p-table 
+                    [value]="factures" 
+                    [paginator]="true"
+                    [rows]="10"
+                    [showCurrentPageReport]="true"
+                    [rowsPerPageOptions]="[10, 25, 50]"
+                    currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} factures"
+                    [tableStyle]="{'min-width': '75rem'}"
+                    styleClass="p-datatable-gridlines p-datatable-striped"
+                >
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="numeroFacture">
+                                N° Facture 
+                                <p-sortIcon field="numeroFacture"></p-sortIcon>
+                            </th>
+                            <th pSortableColumn="libelleBeneficiaire">
+                                Fournisseur 
+                                <p-sortIcon field="libelleBeneficiaire"></p-sortIcon>
+                            </th>
+                            <th pSortableColumn="dateFacture">
+                                Date échéance 
+                                <p-sortIcon field="dateFacture"></p-sortIcon>
+                            </th>
+                            <th pSortableColumn="montantFacture">
+                                Montant 
+                                <p-sortIcon field="montantFacture"></p-sortIcon>
+                            </th>
+                            <th>RIB</th>
+                            <th pSortableColumn="statut">
+                                Statut 
+                                <p-sortIcon field="statut"></p-sortIcon>
+                            </th>
+                            <th style="width: 10rem;">Actions</th>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="body" let-facture>
+                        <tr [ngClass]="{'surface-100': facture.enAnomalie}">
+                            <!-- N° Facture -->
+                            <td>
+                                <strong class="text-primary">
+                                    {{ facture.numeroFacture }}
+                                </strong>
+                                <div *ngIf="facture.motifVirement" 
+                                     class="text-xs text-500">
+                                    {{ facture.motifVirement }}
+                                </div>
+                            </td>
+
+                            <!-- Fournisseur -->
+                            <td>
+                                <div class="font-semibold">
+                                    {{ facture.libelleBeneficiaire || 
+                                       facture.fournisseur?.raisonSociale }}
+                                </div>
+                                <div class="text-xs text-500">
+                                    NIF: {{ facture.nifFournisseur || 
+                                            facture.fournisseur?.nif }}
+                                </div>
+                            </td>
+
+                            <!-- ✅ CORRIGÉ : dateFacture -->
+                            <td>
+                                {{ facture.dateFacture | date:'dd/MM/yyyy' }}
+                            </td>
+
+                            <!-- ✅ CORRIGÉ : montantFacture -->
+                            <td>
+                                <span class="font-semibold">
+                                    {{ facture.montantFacture | number:'1.2-2' }} TND
+                                </span>
+                            </td>
+
+                            <!-- RIB -->
+                            <td>
+                                <div class="text-xs">
+                                    <span class="font-mono">
+                                        {{ facture.codeBanque }} 
+                                        {{ facture.codeGuichet }} 
+                                        {{ facture.numeroCompte }} 
+                                        {{ facture.cleRib }}
+                                    </span>
+                                </div>
+                            </td>
+
+                            <!-- Statut + Anomalie -->
+                            <td>
+                                <p-tag 
+                                    [value]="getStatutFactureLabel(facture.statut)" 
+                                    [severity]="getStatutFactureSeverity(facture.statut)"
+                                    [icon]="'pi ' + getStatutFactureIcon(facture.statut)"
+                                ></p-tag>
+                                <!-- ✅ AJOUTÉ : affichage anomalie -->
+                                <div *ngIf="facture.enAnomalie" 
+                                     class="text-xs text-red-500 mt-1">
+                                    <i class="pi pi-exclamation-triangle mr-1"></i>
+                                    {{ facture.typeErreur }}
+                                </div>
+                                <div *ngIf="facture.motifRejet" 
+                                     class="text-xs text-red-500 mt-1">
+                                    {{ facture.motifRejet }}
+                                </div>
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                <div class="flex gap-1">
+                                    <!-- ✅ AJOUTÉ : bouton corriger si rejetée -->
+                                    <p-button 
+                                        *ngIf="facture.statut === 'REJETEE' && facture.enAnomalie"
+                                        icon="pi pi-pencil" 
+                                        severity="warn"
+                                        [text]="true"
+                                        [rounded]="true"
+                                        pTooltip="Corriger"
+                                        tooltipPosition="top"
+                                        (onClick)="corrigerFacture(facture)"
+                                    ></p-button>
+
+                                    <p-button 
+                                        icon="pi pi-trash" 
+                                        severity="danger"
+                                        [text]="true"
+                                        [rounded]="true"
+                                        pTooltip="Supprimer"
+                                        tooltipPosition="top"
+                                        [disabled]="facture.statut === 'FINANCEE'"
+                                        (onClick)="supprimerFacture(facture)"
+                                    ></p-button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="7" class="text-center py-8">
+                                <i class="pi pi-inbox text-6xl text-300 mb-3"></i>
+                                <p class="text-600">Aucune facture dans ce lot</p>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<p-toast></p-toast>
+
+<!-- Confirm Dialog -->
+<p-confirmDialog></p-confirmDialog>
+
+<!-- ✅ AJOUTÉ : Dialog correction RIB -->
+<p-dialog 
+    header="Corriger le RIB" 
+    [(visible)]="afficherDialogCorrection"
+    [modal]="true"
+    [style]="{width: '500px'}"
+>
+    <div *ngIf="factureAcorriger" class="grid">
+        <div class="col-12 mb-3">
+            <p class="text-500 text-sm m-0">Facture</p>
+            <p class="font-bold m-0">{{ factureAcorriger.numeroFacture }}</p>
+        </div>
+
+        <div class="col-12 md:col-6 mb-3">
+            <label class="text-500 text-sm block mb-1">Code Banque</label>
+            <input 
+                pInputText 
+                [(ngModel)]="correctionRib.codeBanque" 
+                class="w-full"
+                placeholder="Ex: 12345"
+            />
+        </div>
+
+        <div class="col-12 md:col-6 mb-3">
+            <label class="text-500 text-sm block mb-1">Code Guichet</label>
+            <input 
+                pInputText 
+                [(ngModel)]="correctionRib.codeGuichet" 
+                class="w-full"
+                placeholder="Ex: 67890"
+            />
+        </div>
+
+        <div class="col-12 md:col-9 mb-3">
+            <label class="text-500 text-sm block mb-1">Numéro Compte</label>
+            <input 
+                pInputText 
+                [(ngModel)]="correctionRib.numeroCompte" 
+                class="w-full"
+                placeholder="Ex: 1234567890123456"
+            />
+        </div>
+
+        <div class="col-12 md:col-3 mb-3">
+            <label class="text-500 text-sm block mb-1">Clé RIB</label>
+            <input 
+                pInputText 
+                [(ngModel)]="correctionRib.cleRib" 
+                class="w-full"
+                placeholder="Ex: 12"
+            />
+        </div>
+
+        <div class="col-12 text-500 text-xs">
+            <i class="pi pi-info-circle mr-1"></i>
+            La correction sera soumise à validation bancaire
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <p-button 
+            label="Annuler" 
+            severity="secondary" 
+            [outlined]="true"
+            (onClick)="annulerCorrection()"
+        ></p-button>
+        <p-button 
+            label="Soumettre la correction" 
+            severity="warn"
+            icon="pi pi-send"
+            (onClick)="soumettreCorrection()"
+        ></p-button>
+    </ng-template>
+</p-dialog>

@@ -1,0 +1,211 @@
+<!-- src/app/pages/lots/lot-list/lot-list.component.html -->
+
+<div class="grid">
+    <div class="col-12">
+        <div class="card">
+            <!-- Header -->
+            <div class="flex justify-content-between align-items-start mb-5">
+                <div class="flex-1">
+                    <h3 class="text-3xl font-bold m-0 mb-2" style="color: #E31E24;">
+                        <i class="pi pi-inbox mr-3"></i>
+                        {{ isAgent ? 'Lots en attente de validation' : 'Mes Lots de Factures' }}
+                    </h3>
+                    <p class="text-600 m-0 mb-4">
+                        {{ isAgent ? 'Valider les lots soumis par les clients' : 'Gérer vos lots de factures soumis pour financement' }}
+                    </p>
+                    
+                    <!-- Statistiques -->
+                    <div class="flex flex-wrap gap-4 align-items-center mt-4">
+                        <div class="flex align-items-center gap-2">
+                            <i class="pi pi-inbox text-400"></i>
+                            <span class="text-500 text-sm">Total:</span>
+                            <span class="text-900 font-bold text-xl">{{ getTotalLots() }}</span>
+                        </div>
+                        
+                        <div class="border-left-1 surface-border" style="height: 20px;"></div>
+                        
+                        <div class="flex align-items-center gap-2">
+                            <i class="pi pi-clock text-orange-500"></i>
+                            <span class="text-500 text-sm">En attente:</span>
+                            <span class="text-900 font-bold text-xl">{{ getLotsEnAttente() }}</span>
+                        </div>
+                        
+                        <div class="border-left-1 surface-border" style="height: 20px;"></div>
+                        
+                        <div class="flex align-items-center gap-2">
+                            <i class="pi pi-check-circle text-green-500"></i>
+                            <span class="text-500 text-sm">Validés:</span>
+                            <span class="text-900 font-bold text-xl">{{ getLotsValides() }}</span>
+                        </div>
+                        
+                        <div class="border-left-1 surface-border" style="height: 20px;"></div>
+                        
+                        <div class="flex align-items-center gap-2">
+                            <i class="pi pi-dollar text-blue-500"></i>
+                            <span class="text-500 text-sm">Montant total:</span>
+                            <span class="text-900 font-bold text-xl">{{ getMontantTotal() | number:'1.2-2' }} TND</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ✅ BOUTON MASQUÉ POUR L'AGENT -->
+                <p-button 
+                    *ngIf="!isAgent"
+                    label="Créer un lot"
+                    icon="pi pi-plus"
+                    styleClass="p-button-danger"
+                    [raised]="true"
+                    (onClick)="creerNouveauLot()"
+                ></p-button>
+            </div>
+
+            <!-- Barre de recherche -->
+            <div class="flex flex-wrap gap-3 mb-4 align-items-center">
+                <span class="p-input-icon-left flex-1" style="min-width: 250px;">
+                    <i class="pi pi-search"></i>
+                    <input 
+                        pInputText 
+                        type="text" 
+                        [(ngModel)]="searchValue"
+                        placeholder="Rechercher un lot..."
+                        class="w-full"
+                    />
+                </span>
+            </div>
+
+            <!-- Tableau -->
+            <p-table 
+                [value]="lots" 
+                [loading]="loading"
+                [paginator]="true"
+                [rows]="10"
+                [showCurrentPageReport]="true"
+                [globalFilterFields]="['numeroLot']"
+                [rowsPerPageOptions]="[10, 25, 50]"
+                currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} lots"
+                [tableStyle]="{'min-width': '75rem'}"
+                styleClass="p-datatable-gridlines p-datatable-striped"
+                [sortField]="'dateCreation'"
+                [sortOrder]="-1"
+            >
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th pSortableColumn="numeroLot" style="min-width: 12rem;">
+                            Numéro de lot <p-sortIcon field="numeroLot"></p-sortIcon>
+                        </th>
+                        <!-- ✅ COLONNE CLIENT POUR L'AGENT -->
+                        <th *ngIf="isAgent" pSortableColumn="donneurOrdre.raisonSociale" style="min-width: 12rem;">
+                            Client <p-sortIcon field="donneurOrdre.raisonSociale"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="dateIntegration" style="min-width: 10rem;">
+                            Date <p-sortIcon field="dateIntegration"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="nombreFactures" style="min-width: 8rem;">
+                            Factures <p-sortIcon field="nombreFactures"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="montantTotal" style="min-width: 10rem;">
+                            Montant Total <p-sortIcon field="montantTotal"></p-sortIcon>
+                        </th>
+                        <th pSortableColumn="statut" style="min-width: 12rem;">
+                            Statut <p-sortIcon field="statut"></p-sortIcon>
+                        </th>
+                        <th style="width: 12rem;">Actions</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-lot>
+                    <tr>
+                        <td>
+                            <strong class="text-primary">{{ lot.numeroLot }}</strong>
+                        </td>
+                        <!-- ✅ AFFICHER LE CLIENT POUR L'AGENT -->
+                        <td *ngIf="isAgent">
+                            <div class="font-semibold">{{ lot.donneurOrdre.raisonSociale }}</div>
+                            <div class="text-xs text-500">{{ lot.donneurOrdre.email }}</div>
+                        </td>
+                        <td>
+                            <span class="text-600">{{ lot.dateIntegration | date:'dd/MM/yyyy' }}</span>
+                            <br>
+                            <span class="text-400 text-xs">{{ lot.heureIntegration }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="text-900 font-bold">{{ lot.nombreFactures }}</span>
+                        </td>
+                        <td>
+                            <span class="text-900 font-semibold">{{ lot.montantTotal | number:'1.2-2' }} TND</span>
+                        </td>
+                        <td>
+                            <p-tag 
+                                [value]="getStatutLabel(lot.statut)" 
+                                [severity]="getStatutSeverity(lot.statut)"
+                                [icon]="'pi ' + getStatutIcon(lot.statut)"
+                            ></p-tag>
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <p-button 
+                                    icon="pi pi-eye" 
+                                    severity="info"
+                                    [text]="true"
+                                    [rounded]="true"
+                                    pTooltip="Voir les détails"
+                                    tooltipPosition="top"
+                                    (onClick)="voirDetails(lot.numeroLot)"
+                                ></p-button>
+                                
+                                <!-- ✅ BOUTON SUPPRIMER MASQUÉ POUR L'AGENT -->
+                                <p-button 
+                                    *ngIf="!isAgent"
+                                    icon="pi pi-trash" 
+                                    severity="danger"
+                                    [text]="true"
+                                    [rounded]="true"
+                                    pTooltip="Supprimer"
+                                    tooltipPosition="top"
+                                    [disabled]="lot.statut === 'FINANCE' || lot.statut === 'EN_COURS_FINANCEMENT'"
+                                    (onClick)="supprimerLot(lot)"
+                                ></p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                    <tr>
+                        <td [attr.colspan]="isAgent ? 7 : 6" class="text-center py-8">
+                            <div class="flex flex-column align-items-center">
+                                <i class="pi pi-inbox text-6xl text-300 mb-4"></i>
+                                <p class="text-600 text-xl font-semibold">Aucun lot trouvé</p>
+                                <p class="text-500 mt-2" *ngIf="!isAgent">Créez votre premier lot de factures</p>
+                                <p class="text-500 mt-2" *ngIf="isAgent">Aucun lot en attente de validation</p>
+                                <p-button 
+                                    *ngIf="!isAgent"
+                                    label="Créer un lot"
+                                    icon="pi pi-plus"
+                                    styleClass="p-button-danger mt-3"
+                                    (onClick)="creerNouveauLot()"
+                                ></p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+                
+                <ng-template pTemplate="loadingbody">
+                    <tr>
+                        <td [attr.colspan]="isAgent ? 7 : 6">
+                            <div class="flex align-items-center justify-content-center p-5">
+                                <i class="pi pi-spin pi-spinner text-4xl"></i>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<p-toast></p-toast>
+
+<!-- Confirm Dialog -->
+<p-confirmDialog></p-confirmDialog>

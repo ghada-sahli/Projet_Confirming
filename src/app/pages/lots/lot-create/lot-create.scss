@@ -1,0 +1,24 @@
+// src/app/pages/lots/lot-create/lot-create.component.scss
+
+:host ::ng-deep {
+    .p-fileupload {
+        .p-fileupload-buttonbar {
+            background: #f8f9fa;
+            border: 1px dashed #dee2e6;
+            border-radius: 8px;
+        }
+
+        .p-fileupload-content {
+            border: none;
+        }
+    }
+
+    .p-progressbar {
+        height: 1.5rem;
+        border-radius: 8px;
+        
+        .p-progressbar-value {
+            background: #E31E24;
+        }
+    }
+}
